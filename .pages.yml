@@ -6,13 +6,30 @@
 # 字段名必须和 src/content.config.ts 里的 schema 一致，改错会导致线上构建失败。
 # ---------------------------------------------------------------------------
 
-# 图片库：编辑器里上传的图片存到 public/uploads/，内容里写 /uploads/文件名
-# 注意：public 下的图片是原样发布的，不经过 Astro 的 WebP/AVIF 转码，
-#      建议上传前压到 200KB 以内；需要极致优化的图请手动放进 src/assets/images/。
+# 图片库：遵循主题的数据流，说说图片必须落在 public/images/moments/ 内
+# ---------------------------------------------------------------------------
+# 为什么不是 public/uploads：
+#   src/integration/vite/thumbnails/generate.ts 只扫描 public/images/moments，
+#   src/utils/content-utils.ts 又用 /^\/images\/moments\/(.+)\.([^./]+)$/ 反推
+#   192/384/640 三档 WebP 缩略图；路径不在该目录下就拿不到缩略图，列表会直读原图。
+#   所以上传入口直接对准扫描目录，字段值写成 /images/moments/xxx.webp 即可。
+# 另外：public/images/ 是原图目录，构建产出的缩略图在 public/assets/moments/thumbnails/，
+#   后者是可重复生成的派生产物，不要手动往里面放文件。
 media:
-  - name: images
-    label: 图片
+  # 说说图片（带自动缩略图）
+  - name: moments
+    label: 说说图片
     icon: Image01
+    input: public/images/moments
+    output: /images/moments
+    categories: [image]
+    rename: safe
+
+  # 通用图片（文章封面等零散图；不参与缩略图生成，建议压到 200KB 内）
+  # 与上面的目录刻意不重叠，否则同一个文件会在两个库里各列一次。
+  - name: images
+    label: 通用图片
+    icon: Folder01
     input: public/uploads
     output: /uploads
     categories: [image]
@@ -180,7 +197,8 @@ content:
             label: 图片
             type: image
             options:
-              media: images
+              # 必须指向 moments 库：只有 /images/moments/… 的路径才会生成响应式缩略图
+              media: moments
           - name: alt
             label: 图片说明
             type: string
