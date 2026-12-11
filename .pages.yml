@@ -1,0 +1,216 @@
+# Pages CMS 配置（https://pagescms.org）
+# ---------------------------------------------------------------------------
+# 用法：浏览器打开 https://app.pagescms.org → 用 GitHub 账号登录 → 授权本仓库
+#      → 自动读取这份 .pages.yml，左侧出现「文章 / 说说 / 关于页」三个入口。
+# 本文件必须放在仓库根目录，改动后刷新网页即可生效。
+# 字段名必须和 src/content.config.ts 里的 schema 一致，改错会导致线上构建失败。
+# ---------------------------------------------------------------------------
+
+# 图片库：编辑器里上传的图片存到 public/uploads/，内容里写 /uploads/文件名
+# 注意：public 下的图片是原样发布的，不经过 Astro 的 WebP/AVIF 转码，
+#      建议上传前压到 200KB 以内；需要极致优化的图请手动放进 src/assets/images/。
+media:
+  - name: images
+    label: 图片
+    icon: Image01
+    input: public/uploads
+    output: /uploads
+    categories: [image]
+    rename: safe
+
+content:
+  # -------------------------------------------------------------------------
+  # 文章：src/content/posts/*.md
+  # -------------------------------------------------------------------------
+  - name: posts
+    label: 文章
+    icon: News01
+    type: collection
+    path: src/content/posts
+    filename: "{year}-{month}-{day}-{primary}.md"
+    exclude: [README.md]
+    create:
+      label: 写新文章
+    view:
+      primary: title
+      fields: [title, published, draft]
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+
+      - name: published
+        label: 发布日期
+        type: date
+        required: true
+        options:
+          format: "yyyy-MM-dd"
+
+      - name: description
+        label: 简介
+        type: text
+        description: 显示在文章卡片和搜索结果里，一句话即可
+
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+
+      - name: category
+        label: 分类
+        type: string
+        description: 只填一个，例如「日常」「硬件」
+
+      - name: image
+        label: 封面图
+        type: image
+        options:
+          media: images
+
+      - name: pinned
+        label: 置顶
+        type: boolean
+        default: false
+
+      - name: draft
+        label: 草稿
+        type: boolean
+        default: false
+        description: 打开后不会出现在列表里，也不会被构建进站点
+
+      - name: hidden
+        label: 隐藏
+        type: boolean
+        default: false
+        description: 正常构建但不进列表，适合只分享链接的页面
+
+      - name: comment
+        label: 允许评论
+        type: boolean
+        default: true
+
+      - name: series
+        label: 所属系列
+        type: string
+        description: 填系列文件名（src/content/series 下的 slug），没有就留空
+
+      - name: seriesOrder
+        label: 系列内顺序
+        type: number
+
+      - name: encrypted
+        label: 加密文章
+        type: boolean
+        default: false
+        description: 打开后，访客必须输入密码才能看到正文
+
+      - name: password
+        label: 文章密码
+        type: string
+        description: 只在「加密文章」打开时生效
+
+      - name: passwordHint
+        label: 密码提示
+        type: string
+
+      - name: hideHomeContent
+        label: 首页隐藏正文
+        type: boolean
+        default: true
+        description: 加密文章在首页默认只显示标题
+
+      - name: body
+        label: 正文
+        type: rich-text
+
+  # -------------------------------------------------------------------------
+  # 说说：src/content/moments/*.md（像 QQ 空间那样发一句话 + 几张图）
+  # -------------------------------------------------------------------------
+  - name: moments
+    label: 说说
+    icon: MessageMultiple01
+    type: collection
+    path: src/content/moments
+    filename: "{year}-{month}-{day}-{hour}{minute}.md"
+    exclude: [README.md]
+    create:
+      label: 发新说说
+    view:
+      fields: [published, mood, draft]
+    fields:
+      - name: published
+        label: 发布时间
+        type: date
+        required: true
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm:ssXXX"
+
+      - name: pinned
+        label: 置顶
+        type: boolean
+        default: false
+
+      - name: draft
+        label: 草稿
+        type: boolean
+        default: false
+
+      - name: location
+        label: 位置
+        type: string
+
+      - name: mood
+        label: 心情图标
+        type: string
+        description: 填 Iconify 名称，如 material-symbols:auto-stories-outline-rounded
+
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+
+      - name: images
+        label: 配图
+        type: object
+        list: true
+        fields:
+          - name: src
+            label: 图片
+            type: image
+            options:
+              media: images
+          - name: alt
+            label: 图片说明
+            type: string
+
+      - name: encrypted
+        label: 加密说说
+        type: boolean
+        default: false
+
+      - name: password
+        label: 密码
+        type: string
+
+      - name: passwordHint
+        label: 密码提示
+        type: string
+
+      - name: body
+        label: 正文
+        type: rich-text
+
+  # -------------------------------------------------------------------------
+  # 关于页：单文件，只有正文
+  # -------------------------------------------------------------------------
+  - name: about
+    label: 关于页
+    icon: UserCircle
+    type: file
+    path: src/content/spec/about.md
+    fields:
+      - name: body
+        label: 正文
+        type: rich-text

@@ -3,67 +3,174 @@
   "frontMatter.framework.id": "astro",
   "frontMatter.preview.host": "http://localhost:4321",
   "frontMatter.content.publicFolder": "public",
+  "frontMatter.content.defaultFileType": "md",
   "frontMatter.content.pageFolders": [
     {
-      "title": "posts",
-      "path": "[[workspace]]/src/content/posts"
+      "title": "文章 posts",
+      "path": "[[workspace]]/src/content/posts",
+      "contentTypes": ["default"]
+    },
+    {
+      "title": "说说 moments",
+      "path": "[[workspace]]/src/content/moments",
+      "contentTypes": ["moment"]
     }
   ],
   "frontMatter.taxonomy.contentTypes": [
     {
       "name": "default",
-      "pageBundle": true,
       "previewPath": "'blog'",
+      "pageBundle": true,
       "filePrefix": null,
       "clearEmpty": true,
       "fields": [
         {
-          "title": "title",
+          "title": "标题",
           "name": "title",
           "type": "string",
           "single": true
         },
         {
-          "title": "description",
-          "name": "description",
-          "type": "string"
-        },
-        {
-          "title": "published",
+          "title": "发布日期",
           "name": "published",
           "type": "datetime",
           "default": "{{now}}",
           "isPublishDate": true
         },
         {
-          "title": "preview",
+          "title": "简介",
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "title": "封面图",
           "name": "image",
           "type": "image",
           "isPreviewImage": true
         },
         {
-          "title": "tags",
+          "title": "标签",
           "name": "tags",
           "type": "list"
         },
         {
-          "title": "category",
+          "title": "分类",
           "name": "category",
           "type": "string"
         },
         {
-          "title": "draft",
+          "title": "置顶",
+          "name": "pinned",
+          "type": "boolean"
+        },
+        {
+          "title": "草稿",
           "name": "draft",
           "type": "boolean"
         },
         {
-          "title": "hidden",
+          "title": "隐藏（不进列表，只分享链接）",
           "name": "hidden",
           "type": "boolean"
         },
         {
-          "title": "language",
-          "name": "language",
+          "title": "允许评论",
+          "name": "comment",
+          "type": "boolean"
+        },
+        {
+          "title": "加密文章",
+          "name": "encrypted",
+          "type": "boolean"
+        },
+        {
+          "title": "文章密码",
+          "name": "password",
+          "type": "string"
+        },
+        {
+          "title": "密码提示",
+          "name": "passwordHint",
+          "type": "string"
+        },
+        {
+          "title": "首页隐藏正文",
+          "name": "hideHomeContent",
+          "type": "boolean"
+        },
+        {
+          "title": "所属系列（series 文件名）",
+          "name": "series",
+          "type": "string"
+        },
+        {
+          "title": "系列内顺序",
+          "name": "seriesOrder",
+          "type": "number"
+        },
+        {
+          "title": "语言",
+          "name": "lang",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "moment",
+      "previewPath": "'moments'",
+      "pageBundle": false,
+      "clearEmpty": true,
+      "fields": [
+        {
+          "title": "发布时间",
+          "name": "published",
+          "type": "datetime",
+          "default": "{{now}}",
+          "isPublishDate": true
+        },
+        {
+          "title": "正文",
+          "name": "body",
+          "type": "string"
+        },
+        {
+          "title": "位置",
+          "name": "location",
+          "type": "string"
+        },
+        {
+          "title": "心情图标（Iconify 名称）",
+          "name": "mood",
+          "type": "string"
+        },
+        {
+          "title": "标签",
+          "name": "tags",
+          "type": "list"
+        },
+        {
+          "title": "置顶",
+          "name": "pinned",
+          "type": "boolean"
+        },
+        {
+          "title": "草稿",
+          "name": "draft",
+          "type": "boolean"
+        },
+        {
+          "title": "加密说说",
+          "name": "encrypted",
+          "type": "boolean"
+        },
+        {
+          "title": "密码",
+          "name": "password",
+          "type": "string"
+        },
+        {
+          "title": "密码提示",
+          "name": "passwordHint",
           "type": "string"
         }
       ]
