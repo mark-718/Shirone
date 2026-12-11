@@ -67,8 +67,11 @@ export const sidebarConfig: SidebarConfig = withUserConfig("sidebar", {
 			],
 		},
 		{
-			type: "series", // 主栏：系列（同一主题的多篇文章，只有 1 篇时会是空卡片，所以先关掉）
-			enable: false,
+			// 主栏：系列（同一主题的多篇文章，按最新一篇排序）
+			// 组件 src/components/molecules/Series.astro 只在「站内有系列」时渲染，
+			// 系列数量超过 collapseAfter 时卡片底部出现「查看全部系列」→ /series/
+			type: "series",
+			enable: true,
 			slot: "sticky",
 			collapseAfter: 5,
 			pages: [

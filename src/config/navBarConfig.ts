@@ -155,6 +155,8 @@ const defaultNavBarConfig: NavBarConfig = {
 				LinkPresets.Devices,
 				LinkPresets.Games,
 				LinkPresets.Skills,
+				// 系列页入口：已开启 seriesConfig 且已建系列，放在「更多」里与其它功能页并列
+				LinkPresets.Series,
 				// 分类/标签入口不进导航菜单（避免菜单项过多），预设已登记指向独立页面，
 				// 需要时取消注释即可
 				// LinkPresets.Categories,
