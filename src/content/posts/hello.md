@@ -9,6 +9,7 @@ pinned: true
 draft: false
 hidden: false
 comment: true
+series: pcb-diy.md
 seriesOrder: 0
 encrypted: false
 hideHomeContent: true
