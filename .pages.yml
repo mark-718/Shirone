@@ -44,11 +44,18 @@ content:
     icon: News01
     type: collection
     path: src/content/posts
-    filename: "{year}-{month}-{day}-{primary}.md"
+    # 目录式（page bundle）文章：新建时自动开一个文件夹，正文存成 <slug>/index.md。
+    # 斜杠是 Pages CMS 的建子目录语法，{primary} 取标题的 slug。
+    # 说明：这里只对齐了「文章目录结构」，封面仍进全局媒体库（Pages CMS 无法把图写进条目目录），
+    #      所以 front matter 的 image 仍是 /images/posts/xxx 这类绝对路径，不走 Astro 转码。
+    filename: "{primary}/index.md"
+    # 允许扫描子目录，否则 posts 下的目录式文章在列表里看不到
+    subfolders: true
     exclude: [README.md]
     create:
       label: 写新文章
     view:
+      layout: tree
       primary: title
       fields: [title, published, draft]
     fields:
