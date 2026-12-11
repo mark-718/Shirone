@@ -9,7 +9,6 @@ pinned: true
 draft: false
 hidden: false
 comment: true
-series: markdown-syntax-guide.md
 seriesOrder: 0
 encrypted: false
 hideHomeContent: true
