@@ -1,5 +1,4 @@
 ---
-fmContentType: moment
 published: 2026-07-30T14:20:00+08:00
 mood: material-symbols:desktop-windows-outline-rounded
 tags:

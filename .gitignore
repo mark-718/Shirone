@@ -77,7 +77,3 @@ artifacts/lighthouse/*
 
 # generated AI skills plugin packages
 artifacts/shirone-ai-*
-
-# Front Matter CMS local cache
-.frontmatter/
-
