@@ -116,8 +116,14 @@ content:
 
       - name: series
         label: 所属系列
-        type: string
-        description: 填系列文件名（src/content/series 下的 slug），没有就留空
+        type: reference
+        # reference 会列出「系列」集合里的全部条目，新增系列无需再改本文件。
+        # value 决定写进 front matter 的值：{name} 取条目名（即 src/content/series 下的文件名），
+        # 刚好等于主题要求的 series slug；label 只影响下拉里显示的文案。
+        options:
+          collection: series
+          value: "{name}"
+          label: "{primary}"
 
       - name: seriesOrder
         label: 系列内顺序
@@ -147,6 +153,47 @@ content:
       - name: body
         label: 正文
         type: rich-text
+
+  # -------------------------------------------------------------------------
+  # 系列：src/content/series/<slug>.md
+  # 每篇文章通过 series 字段引用这里的条目，系列页在 /series/<slug>/
+  # slug 就是文件名（不要中文、不要空格、不要子目录），title 才是显示名
+  # -------------------------------------------------------------------------
+  - name: series
+    label: 系列
+    icon: Layers01
+    type: collection
+    path: src/content/series
+    # 文件名取独立的 slug 字段，避免中文标题变成中文 URL
+    filename: "{fields.slug}.md"
+    create:
+      label: 新建系列
+    view:
+      primary: title
+      fields: [title, slug, status]
+    fields:
+      - name: title
+        label: 系列名称
+        type: string
+        required: true
+        description: 显示用，可以写中文
+
+      - name: slug
+        label: 文件名（slug）
+        type: string
+        required: true
+        description: 英文小写 + 短横线，例如 pcb-diy；会用在 /series/<slug>/ 这个地址上
+
+      - name: status
+        label: 连载状态
+        type: select
+        options:
+          values: [ongoing, completed]
+
+      - name: defaultCategory
+        label: 默认分类
+        type: string
+        description: 系列内文章未单独设分类时使用，可留空
 
   # -------------------------------------------------------------------------
   # 说说：src/content/moments/*.md（像 QQ 空间那样发一句话 + 几张图）
