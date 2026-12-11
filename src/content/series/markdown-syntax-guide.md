@@ -1,4 +1,5 @@
 ---
+slug: markdown-syntax-guide
 title: Markdown Syntax Guide
 status: completed
 defaultCategory: Guides

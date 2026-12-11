@@ -118,11 +118,11 @@ content:
         label: 所属系列
         type: reference
         # reference 会列出「系列」集合里的全部条目，新增系列无需再改本文件。
-        # value 决定写进 front matter 的值：{name} 取条目名（即 src/content/series 下的文件名），
-        # 刚好等于主题要求的 series slug；label 只影响下拉里显示的文案。
+        # value 决定写进 front matter 的值。注意 {name} 会带上 .md 扩展名（实测得到 pcb-diy.md），
+        # 主题要求纯 slug，所以改用系列条目自己的 slug 字段；label 只影响下拉文案。
         options:
           collection: series
-          value: "{name}"
+          value: "{fields.slug}"
           label: "{primary}"
 
       - name: seriesOrder
