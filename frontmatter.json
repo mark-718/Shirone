@@ -2,8 +2,9 @@
   "$schema": "https://frontmatter.codes/frontmatter.schema.json",
   "frontMatter.framework.id": "astro",
   "frontMatter.preview.host": "http://localhost:4321",
-  "frontMatter.content.publicFolder": "public",
+  "frontMatter.content.publicFolder": "public/uploads",
   "frontMatter.content.defaultFileType": "md",
+  "frontMatter.taxonomy.dateFormat": "yyyy-MM-dd'T'HH:mm:ssxxx",
   "frontMatter.content.pageFolders": [
     {
       "title": "文章 posts",
@@ -35,6 +36,7 @@
           "name": "published",
           "type": "datetime",
           "default": "{{now}}",
+          "dateFormat": "yyyy-MM-dd'T'HH:mm:ssxxx",
           "isPublishDate": true
         },
         {
@@ -126,6 +128,7 @@
           "name": "published",
           "type": "datetime",
           "default": "{{now}}",
+          "dateFormat": "yyyy-MM-dd'T'HH:mm:ssxxx",
           "isPublishDate": true
         },
         {

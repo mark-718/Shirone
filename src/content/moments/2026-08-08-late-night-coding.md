@@ -1,4 +1,5 @@
 ---
+fmContentType: moment
 published: 2026-08-08T23:40:00+08:00
 mood: material-symbols:code-blocks-outline-rounded
 tags:
