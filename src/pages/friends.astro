@@ -1,10 +1,15 @@
 ---
+import FriendApply from "@components/organisms/FriendApply.svelte";
 import FriendSection from "@components/organisms/FriendSection.svelte";
 import I18nKey from "@i18n/i18nKey";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { resolveI18nText } from "@utils/i18n-utils";
+import { resolveAsset } from "@utils/asset-utils";
 import { friendsConfig } from "@/config/friendsConfig";
+import { profileConfig } from "@/config/profileConfig";
+import { siteConfig } from "@/config/siteConfig";
 import { getFriendsList } from "../data/friends";
+import { friendApplyCopy } from "../data/friendsApply";
 
 if (!friendsConfig.enable) {
 	return Astro.redirect("/404/");
@@ -15,6 +20,39 @@ const pageDescription = resolveI18nText(
 	friendsConfig.description,
 	I18nKey.friendsBanner,
 );
+
+// 本站信息卡直接读站点/博主配置，换域名或改名后这里自动跟着变，不需要两处维护。
+// 头像可能是 src 下的本地相对路径，先解析成构建后的 URL，复制出去的才是能访问的地址。
+const avatarUrl = await resolveAsset(profileConfig.avatar ?? "");
+const applyFields = [
+	{ label: friendApplyCopy.fieldLabels.name, value: siteConfig.title },
+	{ label: friendApplyCopy.fieldLabels.desc, value: siteConfig.subtitle },
+	{ label: friendApplyCopy.fieldLabels.url, value: siteConfig.site },
+	{
+		label: friendApplyCopy.fieldLabels.avatar,
+		value: avatarUrl,
+	},
+].filter((field) => field.value.trim().length > 0);
+
+// 联系方式：可选邮箱 + 侧栏里已有的社交链接，去掉协议头只作展示。
+const contacts = [
+	...(friendApplyCopy.email
+		? [
+				{
+					name: "邮箱",
+					icon: "material-symbols:mail-outline-rounded",
+					url: "",
+					display: friendApplyCopy.email,
+				},
+			]
+		: []),
+	...profileConfig.links.map((link) => ({
+		name: link.name,
+		icon: link.icon,
+		url: link.url,
+		display: link.url.replace(/^https?:\/\//, "").replace(/\/$/, ""),
+	})),
+];
 ---
 
 <MainGridLayout title={pageTitle} description={pageDescription} page="friends">
@@ -25,4 +63,15 @@ const pageDescription = resolveI18nText(
 		pageSize={friendsConfig.pageSize}
 		client:visible
 	/>
+
+	<div class="mt-6">
+		<FriendApply
+			name={profileConfig.name}
+			bio={profileConfig.bio ?? ""}
+			avatar={avatarUrl}
+			fields={applyFields}
+			{contacts}
+			client:visible
+		/>
+	</div>
 </MainGridLayout>

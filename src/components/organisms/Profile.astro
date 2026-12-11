@@ -104,8 +104,10 @@ if (typeof avatarAsset !== "string") {
 	&__avatar-link
 		display: block
 		position: relative
-		margin: var(--m3e-space-1) auto var(--m3e-space-3)
+		/* 头像固定上限，避免在宽侧栏里被 lg:!w-full 撑成整卡高的方块，
+		   把名字和简介挤出卡片可视区 */
 		max-width: 12rem
+		margin: var(--m3e-space-1) auto var(--m3e-space-3)
 		border-radius: var(--shape-corner-m)
 		overflow: hidden
 		transition:
@@ -115,7 +117,6 @@ if (typeof avatarAsset !== "string") {
 			outline: 2px solid var(--primary)
 			outline-offset: 2px
 		@media (min-width: 1024px)
-			max-width: none
 			margin-top: 0
 
 	&__avatar-overlay

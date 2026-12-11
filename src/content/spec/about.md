@@ -1,26 +1,20 @@
-# About Shirone
+# 关于我
 
-Welcome to the demo site of **Shirone** (白音) — an expressive, anime-inspired blog theme built on the **Material 3 Expressive (M3E)** design system.
+你好，我是 **Mark**，一名喜欢动手折腾的机电方向学习者。
 
-::github{repo="LyraVoid/Shirone"}
+这里是我的个人博客，用来记录电子硬件、PCB 设计与打样、CNC 建模、硬件维修以及软件工具相关的实操笔记。内容以「能复现、讲清楚」为目标，也会记录踩过的坑。
 
-## ✦ Design & Philosophy
+## 感兴趣的方向
 
-Shirone aims to combine the warmth of expressive anime aesthetics with the rigor of modern web engineering:
+- **电子 DIY**：电路分析、PCB 抄板与打样、电源/充电/保护模块、焊接与维修
+- **结构与加工**：CNC 外壳建模、3D 打印、小零件自制
+- **软件与工具**：Python 自动化、音视频后期、博客与部署折腾
 
-- **Dynamic Chromatic Spell**: Full dynamic HCT palette generation responding seamlessly to light/dark modes and user preferences with zero layout shifts.
-- **Seamless Shell Navigation**: Persistent application shell driven by Swup for continuous music playback, smooth page transitions, and preserved state.
-- **Rich Story Grimoire**: Markdown and MDX authoring with KaTeX math, Mermaid diagrams, interactive admonitions, expressive code blocks, and adaptive image galleries.
-- **Zero Extra Burden**: Optional integrations (comments, analytics, music widgets) load dynamically on demand — zero DOM footprint and zero bundle overhead when disabled.
+## 联系我
 
-## ✦ Tech Stack
+- GitHub：https://github.com/mark-718
+- 抖音：https://v.douyin.com/mQpLBKCMOUs/
 
-- **Framework**: [Astro 7](https://astro.build/) & [Svelte 5](https://svelte.dev/) (Runes-driven islands)
-- **Styling**: [Tailwind CSS 4](https://tailwindcss.com/) & [Stylus](https://stylus-lang.com/)
-- **Design Standard**: [Material 3 Expressive](https://m3.material.io/)
-- **Typography**: Outfit & Yozai (悠哉圆体) with automated build-time subsetting
-- **Search Engine**: [Pagefind](https://pagefind.app/) offline full-text search
+## 关于本站
 
-## ✦ Credits
-
-- **Font**: [Yozai Font (悠哉字体)](https://github.com/lxgw/yozai-font) by [lxgw](https://github.com/lxgw)
+本站基于开源主题 [Shirone](https://github.com/LyraVoid/Shirone)（MIT 协议）搭建，使用 Astro + Svelte + Tailwind CSS。

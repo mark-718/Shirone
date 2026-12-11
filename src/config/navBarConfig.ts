@@ -130,7 +130,7 @@ export const LinkPresets: Record<string, NavBarLink> = {
 	},
 	GitHub: {
 		name: "GitHub",
-		url: "https://github.com/LyraVoid/Shirone",
+		url: "https://github.com/mark-718/Shirone",
 		icon: "fa7-brands:github",
 		external: true,
 		pageKey: "github",

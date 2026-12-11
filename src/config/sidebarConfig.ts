@@ -24,14 +24,28 @@ import { withUserConfig } from "../utils/config-overlay.ts";
 
 export const sidebarConfig: SidebarConfig = withUserConfig("sidebar", {
 	enable: true,
+	// "dual" = 左侧主栏 + 右侧副栏（两框并排）。视口 ≥1280px 才展开副栏，
+	// 1280px 以下自动退化为单栏，不需要手动切回 "single"。
 	arrangement: "dual",
 	side: "left",
+	/*
+	 * 【每个 widget 归哪一栏，只看它的 column 字段】
+	 * - 省略 column 或写 "primary" → 放进左侧主栏
+	 * - 写 "secondary"            → 放进右侧副栏（仅在 "dual" + 视口 ≥1280px 时渲染）
+	 *
+	 * 主栏：profile 资料卡 / music 音乐播放器 / announcement 公告 /
+	 *       categories 分类 / series 系列 / tags 标签
+	 * 副栏：stats 站点统计 / calendar 日历 / toc 文章目录（仅文章页）
+	 *
+	 * 副栏里所有 widget 都 enable:false 时，整站自动退回单栏（右框消失），
+	 * 这也是为什么之前把 stats 挪到 primary 后右边就空了。
+	 */
 	components: [
-		{ type: "profile", enable: true, slot: "top" },
-		{ type: "music", enable: true, slot: "top" },
-		{ type: "announcement", enable: true, slot: "top", pages: ["home"] },
+		{ type: "profile", enable: true, slot: "top" }, // 主栏：头像 + 昵称 + 简介 + 社交图标
+		{ type: "music", enable: true, slot: "top" }, // 主栏：音乐播放器
+		{ type: "announcement", enable: true, slot: "top", pages: ["home"] }, // 主栏：首页公告
 		{
-			type: "categories",
+			type: "categories", // 主栏：文章分类（超过 5 条自动折叠）
 			enable: true,
 			slot: "sticky",
 			collapseAfter: 5,
@@ -53,8 +67,8 @@ export const sidebarConfig: SidebarConfig = withUserConfig("sidebar", {
 			],
 		},
 		{
-			type: "series",
-			enable: true,
+			type: "series", // 主栏：系列（同一主题的多篇文章，只有 1 篇时会是空卡片，所以先关掉）
+			enable: false,
 			slot: "sticky",
 			collapseAfter: 5,
 			pages: [
@@ -75,8 +89,8 @@ export const sidebarConfig: SidebarConfig = withUserConfig("sidebar", {
 			],
 		},
 		{
-			type: "tags",
-			enable: true,
+			type: "tags", // 主栏：标签云（超过 6 条折叠）
+			enable: false,
 			slot: "sticky",
 			collapseAfter: 6,
 			pages: [
@@ -97,15 +111,20 @@ export const sidebarConfig: SidebarConfig = withUserConfig("sidebar", {
 			],
 		},
 		{
-			type: "stats",
+			type: "stats", // 副栏：站点统计（文章数 / 字数 / 运行时长等）
 			enable: true,
 			slot: "top",
 			column: "secondary",
 			pages: ["home", "archive", "categories", "tags"],
 		},
-		{ type: "calendar", enable: true, slot: "top", column: "secondary" },
 		{
-			type: "toc",
+			type: "calendar", // 副栏：日历（可点日期翻归档）
+			enable: true,
+			slot: "top",
+			column: "secondary",
+		},
+		{
+			type: "toc", // 副栏：文章目录，只在文章详情页出现
 			enable: true,
 			slot: "sticky",
 			column: "secondary",
