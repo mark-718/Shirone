@@ -187,8 +187,14 @@ content:
       - name: status
         label: 连载状态
         type: select
+        description: 只影响系列卡片上的状态标记，不影响文章排序；存进文件的值固定是 ongoing / completed
         options:
-          values: [ongoing, completed]
+          # label 是显示文案，name 才是写进 front matter 的值，主题按 name 判断
+          values:
+            - name: ongoing
+              label: 连载中
+            - name: completed
+              label: 已完结
 
       - name: defaultCategory
         label: 默认分类
