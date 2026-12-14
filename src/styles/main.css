@@ -28,6 +28,12 @@
    also remain unlayered to participate in the same cascade. */
 @import "./toc.css" layer(components);
 @import "./image-bloom.css" layer(components);
+/* 壁纸细项（标题 / 水波纹 / 渐变过渡）的访客开关：需要压过组件自身的
+   transition 与 display，所以不带 layer。 */
+@import "./wallpaper-settings.css";
+/* 站点皮肤：不带 layer 导入，保证覆盖在 utilities 之上（皮肤只做覆盖，
+   未选中时全部规则因 html[data-site-theme] 前缀而不命中）。 */
+@import "./themes/shironemark.css";
 
 @layer base {
     /* 常驻预留经典滚动条槽位。文档级布局宽度（`#main-layout` 是 `w-full` 的

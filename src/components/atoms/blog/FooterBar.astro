@@ -126,7 +126,9 @@ const {
 
 	&__sep
 		margin: 0 0.5rem
-		color: var(--outline-variant)
+		/* 与正文同色：整页壁纸下背景明暗不一，outline-variant 这种很淡的灰
+		   会在亮背景上被抗锯齿混成发白，两行看起来不一致 */
+		color: var(--on-surface-variant)
 
 	&__version
 		display: inline-flex

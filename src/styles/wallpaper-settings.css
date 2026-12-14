@@ -1,0 +1,177 @@
+/* ============================================================
+   壁纸系统的访客层
+   1) 横幅细项开关（标题 / 水波纹 / 渐变过渡）
+   2) 整页壁纸（fullscreen / overlay）：把横幅改成铺满视口的固定背景
+   3) 透明设置（壁纸不透明度 / 模糊 / 卡片不透明度）
+
+   所有状态都由 Layout.astro 的首帧脚本写到 <html> 的 data 属性与 CSS 变量，
+   未设置时与主题原貌一致，所以关闭状态零影响。
+   ============================================================ */
+
+/* ---------- 1. 横幅细项 ---------- */
+
+/* 首页壁纸标题：整块文案（标题 + 副标题 + 打字机）一起隐藏 */
+html[data-wallpaper-title="off"] [data-banner-home-copy] {
+	display: none !important;
+}
+
+/* 底部水波纹：只隐藏 DOM，不改变 banner 高度与内容定位 */
+html[data-wallpaper-waves="off"] .banner-waves {
+	display: none !important;
+}
+
+/* 水波纹与渐变过渡是「横幅」的装饰：整页壁纸下壁纸铺满视口，
+   波浪会卡在视口底部、渐隐会让固定背景自己闪，所以这两种模式统一关掉。
+   面板里也只在横幅模式下给这三项开关（见 DisplaySettings 的壁纸设置段）。 */
+html[data-wallpaper-mode="fullscreen"] .banner-waves,
+html[data-wallpaper-mode="overlay"] .banner-waves {
+	display: none !important;
+}
+
+html[data-wallpaper-mode="fullscreen"] .banner-stage__image--fading,
+html[data-wallpaper-mode="overlay"] .banner-stage__image--fading {
+	--banner-fade-duration: 0ms;
+	transition-duration: 0s !important;
+}
+
+/* 渐变过渡：交叉淡入改为瞬时切换。组件把时长写在 --banner-fade-duration，
+   只在 --fading 图层上生效，所以压掉这个变量即可，不动其它过渡。 */
+html[data-wallpaper-fade="off"] .banner-stage__image--fading {
+	--banner-fade-duration: 0ms;
+	transition-duration: 0s !important;
+}
+
+/* ---------- 2. 整页壁纸 ---------- */
+
+/* 壁纸脱离文档流、固定铺满视口，内容浮在上面。
+   #main-layout 的 z-30 与 #top-row 的 z-50 仍在它之上，交互不受影响。 */
+html[data-wallpaper-mode="fullscreen"] .banner-stage,
+html[data-wallpaper-mode="overlay"] .banner-stage {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100dvh;
+	z-index: 0;
+	pointer-events: none;
+}
+
+/* 移动端原本只在首页显示横幅；整页壁纸在任何页面都是背景，要显示出来 */
+@media (max-width: 1023.98px) {
+	html[data-wallpaper-mode="fullscreen"] body .banner-stage,
+	html[data-wallpaper-mode="overlay"] body .banner-stage {
+		display: block;
+	}
+}
+
+/* 经典布局：内容紧接顶栏。居中的大标题会被内容压住，只在 hero 布局里显示 */
+html[data-wallpaper-mode="fullscreen"]:not([data-wallpaper-layout="hero"]) [data-banner-home-copy],
+html[data-wallpaper-mode="overlay"] [data-banner-home-copy] {
+	display: none !important;
+}
+
+/* Hero 布局：首页首屏整屏留给壁纸，内容从第二屏开始 */
+html[data-wallpaper-mode="fullscreen"][data-wallpaper-layout="hero"] body[data-current-page="home"] #main-layout {
+	top: 100dvh;
+}
+
+/* Hero 的大标题是固定居中的，滚过首屏后必须淡出，
+   否则它会一直悬在半透明卡片后面，和标题字互相干扰。
+   触发属性由 Layout.astro 的 scrollFunction 维护（滚动超过视口 35%）。 */
+html[data-wallpaper-layout="hero"] [data-banner-home-copy] {
+	transition: opacity var(--m3e-duration-medium, 300ms) var(--m3e-easing-standard, ease);
+}
+
+html[data-wallpaper-mode="fullscreen"][data-wallpaper-layout="hero"] body[data-hero-copy-hidden="true"] [data-banner-home-copy],
+html[data-wallpaper-mode="overlay"][data-wallpaper-layout="hero"] body[data-hero-copy-hidden="true"] [data-banner-home-copy] {
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* ---------- 3. 透明设置 ---------- */
+
+/* 整页壁纸模式下卡片要能透出壁纸。M3 表面令牌都定义在 :root 上，
+   所以先在 :root 留一份不透明副本，再在 body 上换成半透明版本：
+   body 的覆盖会向下继承，而 :root 的副本只在 html 上求值，不会自引用。 */
+:root {
+	--surface-solid: var(--surface);
+	--surface-dim-solid: var(--surface-dim);
+	--surface-bright-solid: var(--surface-bright);
+	--surface-container-lowest-solid: var(--surface-container-lowest);
+	--surface-container-low-solid: var(--surface-container-low);
+	--surface-container-solid: var(--surface-container);
+	--surface-container-high-solid: var(--surface-container-high);
+	--surface-container-highest-solid: var(--surface-container-highest);
+	/* 站点卡片令牌在 :root 上就把 surface 展开成具体色，必须单独留底 */
+	--card-bg-solid: var(--card-bg);
+	--float-panel-bg-solid: var(--float-panel-bg);
+	--page-bg-solid: var(--page-bg);
+}
+
+:root.dark {
+	--surface-solid: var(--surface);
+	--surface-dim-solid: var(--surface-dim);
+	--surface-bright-solid: var(--surface-bright);
+	--surface-container-lowest-solid: var(--surface-container-lowest);
+	--surface-container-low-solid: var(--surface-container-low);
+	--surface-container-solid: var(--surface-container);
+	--surface-container-high-solid: var(--surface-container-high);
+	--surface-container-highest-solid: var(--surface-container-highest);
+	--card-bg-solid: var(--card-bg);
+	--float-panel-bg-solid: var(--float-panel-bg);
+	--page-bg-solid: var(--page-bg);
+}
+
+html[data-wallpaper-mode="fullscreen"] body,
+html[data-wallpaper-mode="overlay"] body {
+	--surface: color-mix(in oklab, var(--surface-solid) calc(var(--wallpaper-card-opacity, 0.6) * 100%), transparent);
+	--surface-dim: color-mix(in oklab, var(--surface-dim-solid) calc(var(--wallpaper-card-opacity, 0.6) * 100%), transparent);
+	--surface-bright: color-mix(in oklab, var(--surface-bright-solid) calc(var(--wallpaper-card-opacity, 0.6) * 100%), transparent);
+	--surface-container-lowest: color-mix(in oklab, var(--surface-container-lowest-solid) calc(var(--wallpaper-card-opacity, 0.6) * 100%), transparent);
+	--surface-container-low: color-mix(in oklab, var(--surface-container-low-solid) calc(var(--wallpaper-card-opacity, 0.6) * 100%), transparent);
+	--surface-container: color-mix(in oklab, var(--surface-container-solid) calc(var(--wallpaper-card-opacity, 0.6) * 100%), transparent);
+	--surface-container-high: color-mix(in oklab, var(--surface-container-high-solid) calc(var(--wallpaper-card-opacity, 0.6) * 100%), transparent);
+	--surface-container-highest: color-mix(in oklab, var(--surface-container-highest-solid) calc(var(--wallpaper-card-opacity, 0.6) * 100%), transparent);
+	--card-bg: color-mix(in oklab, var(--card-bg-solid) calc(var(--wallpaper-card-opacity, 0.6) * 100%), transparent);
+	--float-panel-bg: color-mix(in oklab, var(--float-panel-bg-solid) calc(var(--wallpaper-card-opacity, 0.6) * 100%), transparent);
+	/* 横幅水波纹用 --page-bg 上色，整页模式下也要跟着变淡 */
+	--page-bg: color-mix(in oklab, var(--page-bg-solid) calc(var(--wallpaper-card-opacity, 0.6) * 100%), transparent);
+}
+
+/* 整页壁纸的图片层：模糊 + 按模糊量补边。
+   两种模式必须用同一套几何，否则切换时背景会一大一小地跳：
+   模糊会把图片四边「吃」掉，所以放大一点补回来；倍数由 --wallpaper-blur-num
+   （纯数字，与 --wallpaper-blur 同步写入）算出，模糊越大补得越多。 */
+html[data-wallpaper-mode="fullscreen"] .banner-stage__media,
+html[data-wallpaper-mode="overlay"] .banner-stage__media {
+	filter: blur(calc(var(--wallpaper-blur-num, 10) * 1px));
+	transform: scale(calc(1 + var(--wallpaper-blur-num, 10) / 450));
+	transform-origin: center center;
+}
+
+/* 覆盖透明：整层壁纸再降不透明度，像隔着一层毛玻璃看壁纸 */
+html[data-wallpaper-mode="overlay"] .banner-stage__media {
+	opacity: var(--wallpaper-page-opacity, 0.8);
+}
+
+/* 浮层与顶栏必须保持不透明，否则面板叠在半透明卡片上会看不清 */
+html[data-wallpaper-mode="fullscreen"] #display-setting,
+html[data-wallpaper-mode="overlay"] #display-setting {
+	--surface: var(--surface-solid);
+	--surface-container: var(--surface-container-solid);
+	--surface-container-high: var(--surface-container-high-solid);
+	--surface-container-highest: var(--surface-container-highest-solid);
+	--card-bg: var(--card-bg-solid);
+	--float-panel-bg: var(--float-panel-bg-solid);
+}
+
+html[data-wallpaper-mode="fullscreen"] #navbar,
+html[data-wallpaper-mode="overlay"] #navbar {
+	--surface: var(--surface-solid);
+	--surface-container: var(--surface-container-solid);
+	--surface-container-high: var(--surface-container-high-solid);
+	--card-bg: var(--card-bg-solid);
+	--float-panel-bg: var(--float-panel-bg-solid);
+}
+
+/* 页脚保持与横幅模式完全一致：只有一条虚线分隔，不加任何卡片底，
+   否则会在内容容器里套出第二层圆角。 */

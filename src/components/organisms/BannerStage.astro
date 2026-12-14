@@ -277,6 +277,7 @@ const initialMobileBanner = page === "home";
 		prefersReducedMotion,
 	} from "@utils/motion";
 	import { getStoredWallpaperMode } from "@utils/setting-utils";
+	import { WALLPAPER_CHANGE_EVENT } from "@utils/wallpaper-settings";
 	import { WALLPAPER_MODE_CHANGE_EVENT, THEME_CHANGE_EVENT } from "@constants/constants";
 	import type { SidebarPage } from "@/types/sidebarConfig";
 
@@ -307,6 +308,13 @@ const initialMobileBanner = page === "home";
 	}
 
 	const stage = document.getElementById("banner-wrapper") as HTMLElement | null;
+	// 站点在构建期决定的轮播开关，恢复访客设置时以此为准
+	const ssrCarouselEnabled = stage?.dataset.carouselEnabled ?? "false";
+	// 访客级覆盖：显示设置里的「壁纸轮播」关闭时，直接把轮播判据置为 false，
+	// 后续所有读取 dataset.carouselEnabled 的分支都会走静态单图路径。
+	if (stage && localStorage.getItem("wallpaper-carousel") === "off") {
+		stage.dataset.carouselEnabled = "false";
+	}
 	const layers = stage
 		? [...stage.querySelectorAll<HTMLImageElement>(".banner-stage__image")]
 		: [];
@@ -978,6 +986,16 @@ const initialMobileBanner = page === "home";
 		if (!window.__shironeBannerBound) {
 			window.__shironeBannerBound = true;
 			window.addEventListener(WALLPAPER_MODE_CHANGE_EVENT, () => syncBanner());
+			// 显示设置里的「壁纸轮播」：关闭即停表并恢复静态单图，重新开启时回到 SSR 原值
+			window.addEventListener(WALLPAPER_CHANGE_EVENT, (event: Event) => {
+				const detail = (event as CustomEvent<{ id: string; enabled: boolean }>)
+					.detail;
+				if (detail?.id !== "carousel" || !stage) return;
+				stage.dataset.carouselEnabled = detail.enabled
+					? ssrCarouselEnabled
+					: "false";
+				syncBanner();
+			});
 			window.addEventListener(THEME_CHANGE_EVENT, () => syncBanner());
 			window.addEventListener("resize", () => {
 				if (currentViewport() === "desktop" && stage?.hidden === false) {

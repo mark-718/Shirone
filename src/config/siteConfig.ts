@@ -26,6 +26,8 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 		layoutMode: true, // 是否展示文章列表布局（列表/网格）切换
 		reduceMotion: true, // 是否展示减少动效切换
 		texture: true, // 是否展示背景纹理选择
+		siteTheme: true, // 是否展示站点皮肤切换
+		sakura: true, // 是否展示樱花特效开关（访客默认关闭）
 	},
 	lang: "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
 	// IANA time zone for precise post and moment timestamps. It is independent of lang.
@@ -50,6 +52,17 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 		defaultPreset: "starlight", // 默认纹理预设："none" | "starlight" | "cyber-dots" | "topography" | "geometric" | "sakura"
 		defaultOpacity: 0.12, // 默认纹理浓度 (0.05 ~ 0.25)
 		allowMotion: true, // 是否允许背景微动效（开启 reduced-motion 时自动静止）
+	},
+	// 站点皮肤系统（可选外观分支，纯 CSS 覆盖，不复制组件）
+	// 每个 id 对应 src/styles/themes/<id>.css 中 html:root[data-site-theme="<id>"] 开头的规则；
+	// "default" 是主题原貌，没有覆盖样式，随时可切回。
+	// 关闭 enable 后：不写 data-site-theme 属性、不加载皮肤 CSS 的生效路径、访客残留偏好不参与。
+	siteTheme: {
+		enable: true,
+		defaultId: "shironemark", // 新访客默认看到的外观
+		ids: ["default", "shironemark"],
+		hideWallpaperIds: [], // 皮肤内部不隐藏壁纸，横幅照常显示
+		pageWallpaperIds: ["shironemark"], // 只有这些皮肤能把背景设成「全屏壁纸 / 覆盖透明」
 	},
 	banner: {
 		// 推荐将图片放入 src/assets，并填写相对 src 的路径，以启用构建期 AVIF/WebP 响应式优化。
@@ -186,12 +199,15 @@ export function resolveDisplaySettings(): {
 	layoutMode: boolean;
 	reduceMotion: boolean;
 	texture: boolean;
+	siteTheme: boolean;
+	sakura: boolean;
 } {
 	const cfg = siteConfig.displaySettings;
 	const textureOpts = resolveTextureOptions(
 		siteConfig.texture,
 		cfg?.texture ?? true,
 	);
+	const skinOpts = resolveSiteThemeOptions();
 	return {
 		colorStyle: cfg?.colorStyle ?? true,
 		colorSpec: cfg?.colorSpec ?? true,
@@ -199,5 +215,44 @@ export function resolveDisplaySettings(): {
 		layoutMode: cfg?.layoutMode ?? true,
 		reduceMotion: cfg?.reduceMotion ?? true,
 		texture: textureOpts.enable && (cfg?.texture ?? true),
+		// 皮肤系统关闭，或只剩 default 一个选项时，面板里没有可切换的内容，直接隐藏
+		siteTheme: skinOpts.enable && skinOpts.ids.length > 1 && (cfg?.siteTheme ?? true),
+		// 樱花特效是纯访客偏好，站点级只需决定面板里给不给这个开关
+		sakura: cfg?.sakura ?? true,
 	};
+}
+
+/**
+ * 解析并返回站点皮肤选项。
+ *
+ * 关闭 `siteTheme.enable`，或 id 列表不足两个（只留 default）时视为未启用，
+ * 调用方因此可以完全跳过属性写入与面板渲染，做到零额外负担。
+ */
+export function resolveSiteThemeOptions(): {
+	enable: boolean;
+	ids: string[];
+	defaultId: string;
+	hideWallpaperIds: string[];
+	pageWallpaperIds: string[];
+} {
+	const cfg = siteConfig.siteTheme;
+	if (!cfg || cfg.enable === false) {
+		return {
+			enable: false,
+			ids: ["default"],
+			defaultId: "default",
+			hideWallpaperIds: [],
+			pageWallpaperIds: [],
+		};
+	}
+	// 去重并保证 default 一定存在，避免配置写错导致访客无路可退
+	const ids = Array.from(new Set(["default", ...(cfg.ids ?? [])]));
+	const defaultId = ids.includes(cfg.defaultId) ? cfg.defaultId : "default";
+	const hideWallpaperIds = (cfg.hideWallpaperIds ?? []).filter((id) =>
+		ids.includes(id),
+	);
+	const pageWallpaperIds = (cfg.pageWallpaperIds ?? []).filter((id) =>
+		ids.includes(id),
+	);
+	return { enable: ids.length > 1, ids, defaultId, hideWallpaperIds, pageWallpaperIds };
 }

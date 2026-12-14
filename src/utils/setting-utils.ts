@@ -12,7 +12,7 @@ import {
 	WALLPAPER_MODE_KEY,
 } from "@constants/constants.ts";
 import { applyCurrentScheme } from "@utils/theme-utils";
-import { expressiveCodeConfig, siteConfig } from "@/config";
+import { expressiveCodeConfig, resolveSiteThemeOptions, siteConfig } from "@/config";
 import type { LIGHT_DARK_MODE, WallpaperMode } from "@/types/config";
 import type { TexturePreset } from "@/types/textureConfig";
 import { readPreference, writePreference } from "./preferences-storage";
@@ -89,7 +89,12 @@ export function setTextureOpacity(opacity: number): void {
 }
 
 export function isWallpaperMode(value: unknown): value is WallpaperMode {
-	return value === "banner" || value === "none";
+	return (
+		value === "banner" ||
+		value === "none" ||
+		value === "fullscreen" ||
+		value === "overlay"
+	);
 }
 
 export function getDefaultWallpaperMode(): WallpaperMode {
@@ -105,10 +110,78 @@ export function getStoredWallpaperMode(): WallpaperMode {
 
 export function setWallpaperMode(mode: WallpaperMode): void {
 	writePreference(WALLPAPER_MODE_KEY, mode);
-	document.documentElement.dataset.wallpaperMode = mode;
+	const effective = resolveEffectiveWallpaperMode(mode);
+	document.documentElement.dataset.wallpaperMode = effective;
 	window.dispatchEvent(
-		new CustomEvent(WALLPAPER_MODE_CHANGE_EVENT, { detail: { mode } }),
+		new CustomEvent(WALLPAPER_MODE_CHANGE_EVENT, { detail: { mode: effective } }),
 	);
+}
+
+/**
+ * 当前皮肤能否使用「整页壁纸」（全屏 / 覆盖透明）。
+ *
+ * `siteTheme.pageWallpaperIds` 留空表示不限制；一旦填写，未列出的皮肤
+ * （通常包含 `default`）会把这两个模式回落成横幅，避免切回主题原貌后
+ * 页面还挂着满屏壁纸、却没有任何入口能改回来。
+ */
+export function allowsPageWallpaper(siteThemeId?: string): boolean {
+	const ids = resolveSiteThemeOptions().pageWallpaperIds;
+	if (ids.length === 0) return true;
+	return ids.includes(siteThemeId ?? "default");
+}
+
+/** 把访客的存储选择换算成当前皮肤下真正生效的背景模式 */
+export function resolveEffectiveWallpaperMode(mode: WallpaperMode): WallpaperMode {
+	if (mode !== "fullscreen" && mode !== "overlay") return mode;
+	return allowsPageWallpaper(document.documentElement.dataset.siteTheme)
+		? mode
+		: "banner";
+}
+
+/**
+ * 站点皮肤（skin）偏好读写。
+ *
+ * 皮肤只是 `html[data-site-theme]` 一个属性：写属性即切换，CSS 负责其余部分，
+ * 组件不重挂载，所以切皮肤不会打断 Swup、播放器或侧栏状态。
+ */
+const SITE_THEME_KEY = "site-theme";
+
+/** 当前站点允许的皮肤 id（首个固定为 default，即主题原貌） */
+export function getSiteThemeIds(): string[] {
+	return resolveSiteThemeOptions().ids;
+}
+
+export function isSiteThemeId(value: unknown): value is string {
+	return typeof value === "string" && getSiteThemeIds().includes(value);
+}
+
+/** 站点配置里的默认皮肤；皮肤系统关闭时恒为 default */
+export function getDefaultSiteTheme(): string {
+	return resolveSiteThemeOptions().defaultId;
+}
+
+export function getStoredSiteTheme(): string {
+	const value = readPreference(SITE_THEME_KEY);
+	return isSiteThemeId(value) ? value : getDefaultSiteTheme();
+}
+
+export function setSiteTheme(id: string): void {
+	if (!isSiteThemeId(id)) {
+		return;
+	}
+	writePreference(SITE_THEME_KEY, id);
+	document.documentElement.dataset.siteTheme = id;
+	// 皮肤切换可能改变整页壁纸的可用性（如切回 default），立即重放一次背景模式
+	const stored = getStoredWallpaperMode();
+	const effective = resolveEffectiveWallpaperMode(stored);
+	if (document.documentElement.dataset.wallpaperMode !== effective) {
+		document.documentElement.dataset.wallpaperMode = effective;
+		window.dispatchEvent(
+			new CustomEvent(WALLPAPER_MODE_CHANGE_EVENT, {
+				detail: { mode: effective },
+			}),
+		);
+	}
 }
 
 export function getDefaultHue(): number {

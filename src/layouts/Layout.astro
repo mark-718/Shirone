@@ -3,6 +3,7 @@ import { Font } from "astro:assets";
 import Snackbar from "@components/atoms/overlay/Snackbar.svelte";
 import ConfigCarrier from "@components/system/ConfigCarrier.astro";
 import UmamiRuntime from "@components/system/UmamiRuntime.astro";
+import SakuraPetals from "@components/system/SakuraPetals.svelte";
 import { resolveAsset } from "@utils/asset-utils";
 import { createDefaultSchemeStyle } from "@utils/default-scheme-style";
 import { getShellStylesheetHref } from "@utils/shell-stylesheets";
@@ -17,6 +18,7 @@ import {
 	expressiveCodeConfig,
 	profileConfig,
 	resolvedFontOptions,
+	resolveSiteThemeOptions,
 	resolveTextureOptions,
 	resolveUmamiOptions,
 	siteConfig,
@@ -116,6 +118,13 @@ const textureOptions = resolveTextureOptions();
 const defaultTexturePreset = textureOptions.defaultPreset;
 const defaultTextureOpacity = textureOptions.defaultOpacity;
 const textureEnabled = textureOptions.enable;
+// 站点皮肤：只在启用且至少有两套可选时传参，关闭后首帧脚本不写任何属性
+const siteThemeOptions = resolveSiteThemeOptions();
+const siteThemeEnabled = siteThemeOptions.enable;
+const siteThemeIds = siteThemeOptions.ids;
+const defaultSiteThemeId = siteThemeOptions.defaultId;
+// 允许整页壁纸（全屏 / 覆盖透明）的皮肤 id；空数组表示所有皮肤都可以
+const pageWallpaperIds = siteThemeOptions.pageWallpaperIds;
 const textureStylesheetHref = await getShellStylesheetHref("textures");
 const umamiOptions = resolveUmamiOptions(umamiConfig);
 
@@ -192,7 +201,7 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 			/>
 		))}
 
-		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, configHue, lightTheme, darkTheme, defaultWallpaperMode, defaultTexturePreset, defaultTextureOpacity, textureEnabled, schemeRestore}}>
+		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, configHue, lightTheme, darkTheme, defaultWallpaperMode, defaultTexturePreset, defaultTextureOpacity, textureEnabled, siteThemeEnabled, siteThemeIds, defaultSiteThemeId, pageWallpaperIds, schemeRestore}}>
 			const readPreference = (key) => {
 				try { return localStorage.getItem(key); } catch { return null; }
 			};
@@ -241,15 +250,70 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 			if (readPreference('mc-motion') === 'reduced') {
 				document.documentElement.classList.add('motion-reduced');
 			}
+			// 站点皮肤：首帧前落位，避免切回原版的访客先看到默认皮肤再跳变。
+			// 关闭时不写任何属性，访客残留偏好也不参与（与纹理开关同款守卫）。
+			if (siteThemeEnabled) {
+				const storedSiteTheme = readPreference('site-theme');
+				const siteTheme = siteThemeIds.includes(storedSiteTheme)
+					? storedSiteTheme
+					: defaultSiteThemeId;
+				document.documentElement.dataset.siteTheme = siteTheme;
+			}
+
+			// 页面背景模式：四档都认，缺省回站点默认。
+			// 整页壁纸（全屏 / 覆盖透明）只在 pageWallpaperIds 列出的皮肤下生效，
+			// 切回主题原貌时自动回落成横幅，避免"默认皮肤还挂着满屏壁纸"这种半残状态。
+			const WALLPAPER_MODES = ['banner', 'none', 'fullscreen', 'overlay'];
 			const storedWallpaperMode = readPreference('wallpaper-mode');
-			const wallpaperMode = storedWallpaperMode === 'banner' || storedWallpaperMode === 'none'
+			let wallpaperMode = WALLPAPER_MODES.includes(storedWallpaperMode)
 				? storedWallpaperMode
 				: defaultWallpaperMode;
+			const activeSiteTheme = document.documentElement.dataset.siteTheme;
+			const pageWallpaperAllowed = pageWallpaperIds.length === 0
+				|| !activeSiteTheme
+				|| pageWallpaperIds.includes(activeSiteTheme);
+			if (!pageWallpaperAllowed && (wallpaperMode === 'fullscreen' || wallpaperMode === 'overlay')) {
+				wallpaperMode = 'banner';
+			}
 			document.documentElement.dataset.wallpaperMode = wallpaperMode;
+
+			// 壁纸细项（标题 / 轮播 / 水波纹 / 渐变过渡）：未设置即跟随站点默认，
+			// 这里先落到 <html> 上，CSS 与 BannerStage 脚本据属性即时生效，不闪。
+			const wallpaperFlag = (key) => readPreference(key) !== 'off';
+			for (const [name, key] of [
+				['wallpaperTitle', 'wallpaper-home-title'],
+				['wallpaperCarousel', 'wallpaper-carousel'],
+				['wallpaperWaves', 'wallpaper-waves'],
+				['wallpaperFade', 'wallpaper-fade'],
+			]) {
+				document.documentElement.dataset[name] = wallpaperFlag(key) ? 'on' : 'off';
+			}
+
+			// 整页壁纸：首屏排布 + 三个透明设置，同样首帧落到位，
+			// 否则刷新时会先看到一帧「壁纸不淡、卡片全实」再跳过来。
+			document.documentElement.dataset.wallpaperLayout =
+				readPreference('wallpaper-layout') === 'hero' ? 'hero' : 'classic';
+			const readNumber = (key, fallback, min, max) => {
+				const value = parseFloat(readPreference(key));
+				return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+			};
+			const wallpaperStyle = document.documentElement.style;
+			wallpaperStyle.setProperty(
+				'--wallpaper-page-opacity',
+				String(readNumber('wallpaper-wallpaper-opacity', 80, 0, 100) / 100),
+			);
+			const wallpaperBlur = readNumber('wallpaper-blur', 10, 0, 24);
+			wallpaperStyle.setProperty('--wallpaper-blur', `${wallpaperBlur}px`);
+			// 纯数字版：CSS 用它算 blur 与补边倍数，两种整页壁纸共用同一几何
+			wallpaperStyle.setProperty('--wallpaper-blur-num', String(wallpaperBlur));
+			wallpaperStyle.setProperty(
+				'--wallpaper-card-opacity',
+				String(readNumber('wallpaper-card-opacity', 60, 30, 100) / 100),
+			);
 
 			if (textureEnabled) {
 				const storedTexturePreset = readPreference('texture-preset');
-				const validPresets = ['none', 'starlight', 'cyber-dots', 'topography', 'geometric', 'sakura'];
+				const validPresets = ['none', 'starlight', 'cyber-dots', 'topography', 'geometric', 'sakura', 'jigsaw'];
 				const texturePreset = storedTexturePreset && validPresets.includes(storedTexturePreset)
 					? storedTexturePreset
 					: defaultTexturePreset;
@@ -293,6 +357,8 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 			></div>
 		)}
 		<Snackbar client:only="svelte"></Snackbar>
+		{/* 樱花特效：默认关闭，只有访客在显示设置里打开才挂载（关闭时零节点） */}
+		<SakuraPetals client:load></SakuraPetals>
 		<slot />
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
 	</body>
@@ -414,9 +480,19 @@ function scrollFunction() {
 	const bannerVisible = document.body.dataset.bannerVisible === 'true';
 	const navbar = document.getElementById('navbar');
 	const bannerStage = document.getElementById('banner-wrapper');
-	const bannerBottom = bannerStage?.getBoundingClientRect().height ?? 0;
+	// 整页壁纸（fullscreen / overlay）铺满视口且固定，拿它的高度当「横幅下沿」
+	// 会让顶栏滚过一整屏才浮出；这类模式下把下沿视为 0，一滚动就浮出底色。
+	const wallpaperMode = document.documentElement.dataset.wallpaperMode;
+	const pageWallpaper = wallpaperMode === 'fullscreen' || wallpaperMode === 'overlay';
+	const bannerBottom = pageWallpaper ? 0 : (bannerStage?.getBoundingClientRect().height ?? 0);
 	const overBanner = bannerVisible && scrollTop < Math.max(0, bannerBottom - 64);
 	document.body.dataset.bannerScrolled = String(!overBanner);
+	// Hero 布局的大标题固定居中，滚过首屏约三成后淡出。
+	// 这里不能复用 bannerScrolled：整页壁纸下它的横幅下沿算作 0，一滚动就是 true，
+	// 会把刚进页面、还没滚的标题也一起压掉。
+	document.body.dataset.heroCopyHidden = String(
+		pageWallpaper && scrollTop > window.innerHeight * 0.35
+	);
 	navbar?.classList.toggle('top-app-bar--transparent', overBanner);
 	navbar?.classList.toggle('top-app-bar--scrolled', scrollTop > 16);
 }

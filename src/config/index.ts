@@ -67,6 +67,7 @@ export {
 	getDefaultSpec,
 	getDefaultStyle,
 	resolveDisplaySettings,
+	resolveSiteThemeOptions,
 	resolveTextureOptions,
 	siteConfig,
 } from "./siteConfig";

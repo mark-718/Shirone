@@ -3,7 +3,18 @@ export type { PermalinkConfig } from "./permalinkConfig.ts";
 import type { AUTO_MODE, DARK_MODE, LIGHT_MODE } from "@constants/constants";
 import type { TextureConfig } from "./textureConfig";
 
-export type WallpaperMode = "banner" | "none";
+/**
+ * 页面背景模式。
+ *
+ * - `banner`：顶部横幅，内容从横幅下沿开始（主题原貌）
+ * - `none`：纯色，不渲染壁纸
+ * - `fullscreen`：壁纸固定铺满整个视口，内容浮在上面（配合 `WallpaperLayout` 分经典/Hero）
+ * - `overlay`：全屏壁纸再降透明度并模糊，内容表面半透明，像给壁纸蒙一层玻璃
+ */
+export type WallpaperMode = "banner" | "none" | "fullscreen" | "overlay";
+
+/** `fullscreen` 模式下的首屏排布：经典 = 内容紧接顶栏；hero = 首页首屏留给壁纸 */
+export type WallpaperLayout = "classic" | "hero";
 
 export type TopAppBarContentAlign = "left" | "center";
 
@@ -20,6 +31,33 @@ export type DisplaySettingsConfig = {
 	reduceMotion?: boolean;
 	/** 是否在显示设置面板展示背景纹理选择器（默认 true，且受 texture.enable 控制） */
 	texture?: boolean;
+	/** 是否在显示设置面板展示站点皮肤（siteTheme）切换器（默认 true，且受 siteTheme.enable 控制） */
+	siteTheme?: boolean;
+	/** 是否在显示设置面板展示樱花特效（访客可自行开关，默认关闭时零 DOM） */
+	sakura?: boolean;
+};
+
+/**
+ * 站点皮肤（skin）配置。
+ *
+ * 皮肤是「同一套组件、纯 CSS 覆盖」的外观分支：每个 id 对应
+ * `src/styles/themes/<id>.css` 里 `html:root[data-site-theme="<id>"]` 开头的规则，
+ * 不复制、不替换任何组件，所以关掉开关或选回 `default` 时零额外成本。
+ */
+export type SiteThemeConfig = {
+	/** 是否启用皮肤系统；关闭后不写 data-site-theme 属性，访客残留偏好也不生效 */
+	enable: boolean;
+	/** 访客未选择时使用的皮肤 id */
+	defaultId: string;
+	/** 可选皮肤 id 列表，第一个约定为 `default`（主题原貌，无覆盖样式） */
+	ids: string[];
+	/** 这些皮肤下不显示横幅壁纸（与 mmz 那种纯色门户一致时使用） */
+	hideWallpaperIds?: string[];
+	/**
+	 * 允许「整页壁纸」背景模式（全屏壁纸 / 覆盖透明）的皮肤 id。
+	 * 留空表示不限制；一旦填了，未列出的皮肤（含 `default`）会把这些模式回落成横幅。
+	 */
+	pageWallpaperIds?: string[];
 };
 
 export type BannerThemeSource = {
@@ -116,6 +154,8 @@ export type SiteConfig = {
 	};
 	/** 页面背景纹理系统配置，支持布尔值直接开关或详细配置对象 */
 	texture?: boolean | TextureConfig;
+	/** 站点皮肤系统配置（可选外观分支，纯 CSS 覆盖） */
+	siteTheme?: SiteThemeConfig;
 	banner: BannerConfig;
 	/** Markdown 正文图片处理配置。 */
 	imageOptimization?: {

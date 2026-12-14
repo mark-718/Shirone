@@ -1,0 +1,90 @@
+/* ============================================================================
+   shironemark —— 单栏细描边门户皮肤
+   ----------------------------------------------------------------------------
+   归属：站点皮肤系统（siteConfig.siteTheme），开关与默认值都在 siteConfig.ts。
+   约定：
+     1. 本文件只做视觉覆盖，不改壳结构。导航 / 侧栏 / FAB / footer 仍由
+        MainGridLayout 提供，这里的「单栏」是通过隐藏列 + 网格塌缩达成的。
+     2. 所有顶层规则必须带 html:root[data-site-theme="shironemark"] 前缀，
+        保证未选中该皮肤时零样式命中；访客切回 default 立即恢复原貌。
+     3. 不写任何颜色字面量：配色完全交给 M3 调色板，访客换色相 / 风格都生效。
+     4. 不遮挡无障碍：隐藏侧栏同时隐藏了文章目录（TOC），正文仍可键盘导航。
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   1. 配色：完全跟随主题调色板。
+   这套皮肤只做「结构与密度」上的区分（单栏、细描边、去投影），不锁死色相：
+   之前把 --surface / --primary 一族写成零饱和度灰阶，结果是访客拉色相、
+   换配色风格都没有任何反应。现在这些角色全部交还给 M3 引擎，
+   皮肤里不再出现任何写死的颜色值。
+   ------------------------------------------------------------------------- */
+
+/* 卡片去 elevation、改细描边。直接把 elevation 令牌置空，
+   比逐个组件覆盖 box-shadow 更稳，也不依赖各组件内部的类名。 */
+html:root[data-site-theme="shironemark"] {
+	--m3e-elevation-1: none;
+	--m3e-elevation-2: none;
+	--m3e-elevation-3: none;
+	--m3e-elevation-4: none;
+	--m3e-elevation-5: none;
+	--card-bg: var(--surface-container-lowest);
+	--page-bg: var(--surface-container-low);
+}
+
+html:root[data-site-theme="shironemark"].dark {
+	--card-bg: var(--surface-container-low);
+	--page-bg: var(--surface);
+}
+
+/* 文章卡与侧栏卡片统一描边（BEM 类名由组件 scoped 样式保留） */
+html:root[data-site-theme="shironemark"] .m3-blog-postcard,
+html:root[data-site-theme="shironemark"] .category-bar {
+	border: 1px solid var(--outline-variant);
+}
+
+/* ---------------------------------------------------------------------------
+   3. 顶栏：默认完全透明，让横幅图像直达顶部；页面滚过横幅后再浮出底色与细线。
+   body[data-banner-scrolled] 由 Layout.astro 的滚动监听维护，纯色背景页恒为 true。
+   ------------------------------------------------------------------------- */
+html:root[data-site-theme="shironemark"] .top-app-bar {
+	background-color: transparent;
+	box-shadow: none;
+	border-bottom: 1px solid transparent;
+}
+
+html:root[data-site-theme="shironemark"] body[data-banner-scrolled="true"] .top-app-bar {
+	background-color: color-mix(in oklab, var(--surface) 88%, transparent);
+	border-bottom-color: var(--outline-variant);
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+}
+
+/* ---------------------------------------------------------------------------
+   4. 布局：隐藏左右两栏与分类胶囊条，内容塌缩为单列并居中。
+   主内容列带着 `lg:col-start-2`（见 responsive-utils），若只把网格改成单列，
+   它会落到第 2 条隐式轨道上、偏右变窄，所以这里直接把网格降级为块级流。
+   ------------------------------------------------------------------------- */
+html:root[data-site-theme="shironemark"] #sidebar,
+html:root[data-site-theme="shironemark"] #sidebar-secondary,
+html:root[data-site-theme="shironemark"] #category-bar-region {
+	display: none;
+}
+
+html:root[data-site-theme="shironemark"] #main-grid {
+	display: block;
+	max-width: 60rem;
+	margin-inline: auto;
+}
+
+html:root[data-site-theme="shironemark"] #main-content-column {
+	width: 100%;
+}
+
+/* ---------------------------------------------------------------------------
+   5. 阅读密度：门户风格下正文行宽收窄一档，行距略放宽。
+   ------------------------------------------------------------------------- */
+html:root[data-site-theme="shironemark"] .markdown-body {
+	max-width: 46rem;
+	margin-inline: auto;
+	line-height: 1.85;
+}
