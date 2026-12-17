@@ -394,4 +394,7 @@ export const ko: Translation = {
 	[Key.lightDarkMode]: "라이트/다크 모드",
 	[Key.resetToDefault]: "기본값으로 재설정",
 	[Key.goToAboutPage]: "소개 페이지로 이동",
+	[Key.footerUptime]: "{days}일 {hours}시간 {minutes}분 {seconds}초째 운영 중",
+	[Key.footerLastUpdatedAgo]: "마지막 업데이트 {days}일 전",
+	[Key.footerContact]: "연락처",
 };

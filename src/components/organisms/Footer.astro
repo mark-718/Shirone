@@ -6,9 +6,11 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import FooterBar from "@components/atoms/blog/FooterBar.astro";
+import { getListedPostsList } from "@utils/content-utils";
 import { url } from "@utils/url-utils";
 import { footerConfig, profileConfig } from "@/config";
 import packageMetadata from "../../../package.json";
+import PortalFooter from "./PortalFooter.astro";
 
 const currentYear = new Date().getFullYear();
 const links = [
@@ -55,9 +57,21 @@ if (footerConfig.enable) {
 		customFooterHtml = "";
 	}
 }
+
+// 门户页脚要显示「已运行多久」与「最后更新于几天前」：都以文章时间线为准。
+// 列表顺序受置顶/权重影响，所以这里取时间戳的极值，而不是首尾两条。
+const listedPosts = await getListedPostsList();
+const postTimestamps = listedPosts.map((post) => post.data.published.getTime());
+const newestTs = postTimestamps.length ? Math.max(...postTimestamps) : null;
+const oldestTs = postTimestamps.length ? Math.min(...postTimestamps) : null;
+const phaseStart = oldestTs ?? Date.now();
+const portalLastUpdatedDays = newestTs
+	? Math.max(0, Math.floor((Date.now() - newestTs) / 86_400_000))
+	: 0;
 ---
 
 <FooterBar
+	class="m3-footer-default"
 	name={profileConfig.name}
 	year={currentYear}
 	links={links}
@@ -65,4 +79,16 @@ if (footerConfig.enable) {
 	version={packageMetadata.version}
 	versionHref={isShironesPackage ? "https://www.npmjs.com/package/shirones" : "https://github.com/LyraVoid/Shirone"}
 	customHtml={customFooterHtml}
+/>
+
+<PortalFooter
+	name={profileConfig.name}
+	motto={profileConfig.bio ?? ""}
+	year={currentYear}
+	socials={profileConfig.links}
+	feeds={links}
+	poweredBy={poweredBy}
+	version={packageMetadata.version}
+	startedAt={phaseStart}
+	lastUpdatedDays={portalLastUpdatedDays}
 />

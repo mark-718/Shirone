@@ -10,16 +10,19 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { resolveNavBarLinks, resolvePageKey } from "@utils/nav-utils";
+import { resolveOptimizedMusicOptions } from "@utils/music-options";
 import { url } from "@utils/url-utils";
 import { siteConfig } from "@/config";
 import { navBarConfig } from "@/config/navBarConfig";
 import DisplaySettings from "./DisplaySettings.svelte";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
+import MusicBarButton from "./music/MusicBarButton.svelte";
 import Search from "./Search.svelte";
 
 const className = Astro.props.class;
 const links = resolveNavBarLinks(navBarConfig.links);
 const currentPageKey = resolvePageKey(Astro.url);
+const musicOptions = await resolveOptimizedMusicOptions();
 
 function hrefFor(path?: string) {
 	return path ? url(path) : undefined;
@@ -88,6 +91,16 @@ function isActive(link: (typeof links)[number]): boolean {
 		</nav>
 		<div class="flex-1"></div>
 		<Search client:only="svelte"></Search>
+		{musicOptions && (
+			<MusicBarButton
+				client:only="svelte"
+				options={musicOptions}
+				labels={{
+					play: i18n(I18nKey.musicPlay),
+					pause: i18n(I18nKey.musicPause),
+				}}
+			/>
+		)}
 		{!siteConfig.themeColor.fixed && (
 			<IconButton id="display-settings-switch" label={i18n(I18nKey.displaySettings)} class="shrink-0">
 				<Icon icon="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>

@@ -1,0 +1,343 @@
+---
+/**
+ * 门户大页脚（Mark 门户皮肤专用）。
+ *
+ * 版式对齐参考站：品牌大字 + 格言（左），常用联系方式圆圈 + 订阅链接（右），
+ * 一条细线之后是「版权 / 备案」与「已运行时长 / 最后更新 / Powered by + 版本」两组。
+ *
+ * 与 atom 层的 FooterBar 并存：FooterBar 保持原样给其他皮肤用，这块只在
+ * shironemark 皮肤下显示（自身默认 display:none，由主题 CSS 放出来）。
+ * 归属 organisms —— 组合品牌、社交、订阅与站点统计，不自行读取集合，
+ * 数据全部由 Footer.astro 传入。
+ */
+import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+
+interface FooterLink {
+	label: string;
+	href: string;
+	external?: boolean;
+}
+
+interface SocialLink {
+	name: string;
+	icon: string;
+	url: string;
+}
+
+interface Props {
+	name: string;
+	motto: string;
+	year: number;
+	socials: SocialLink[];
+	feeds: FooterLink[];
+	poweredBy: FooterLink[];
+	version?: string;
+	/** 站点起始时间戳（毫秒），用于实时换算已运行时长 */
+	startedAt: number;
+	/** 距最后更新过了多少天 */
+	lastUpdatedDays: number;
+}
+
+const {
+	name,
+	motto,
+	year,
+	socials,
+	feeds,
+	poweredBy,
+	version = "",
+	startedAt,
+	lastUpdatedDays,
+} = Astro.props;
+
+const uptimeTemplate = i18n(I18nKey.footerUptime);
+const elapsedSeconds = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+const uptimeText = uptimeTemplate
+	.replace("{days}", String(Math.floor(elapsedSeconds / 86400)))
+	.replace("{hours}", String(Math.floor((elapsedSeconds % 86400) / 3600)))
+	.replace("{minutes}", String(Math.floor((elapsedSeconds % 3600) / 60)))
+	.replace("{seconds}", String(elapsedSeconds % 60));
+// 最近一次更新就是今天时不显示「0 天前」，改说「最近更新 · 今天」
+const lastUpdatedText =
+	lastUpdatedDays === 0
+		? `${i18n(I18nKey.statsUpdated)} · ${i18n(I18nKey.statsToday)}`
+		: i18n(I18nKey.footerLastUpdatedAgo).replace(
+				"{days}",
+				String(lastUpdatedDays),
+			);
+---
+
+<footer class="m3-portal-footer">
+	<div class="m3-portal-footer__top">
+		<div class="m3-portal-footer__brand">
+			<p class="m3-portal-footer__logo">{name}</p>
+			{motto && <p class="m3-portal-footer__motto">{motto}</p>}
+		</div>
+
+		<div class="m3-portal-footer__aside">
+			<p class="m3-portal-footer__label">{i18n(I18nKey.footerContact)}</p>
+			<ul class="m3-portal-footer__socials">
+				{
+					socials.map((social) => (
+						<li>
+							<a
+								href={social.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label={social.name}
+								title={social.name}
+							>
+								<Icon icon={social.icon} />
+							</a>
+						</li>
+					))
+				}
+			</ul>
+			<p class="m3-portal-footer__feeds">
+				{
+					feeds.map((feed, index) => (
+						<>
+							{index > 0 && <span aria-hidden="true"> / </span>}
+							<a
+								href={feed.href}
+								target={feed.external ? "_blank" : undefined}
+								rel={feed.external ? "noopener noreferrer" : undefined}
+							>
+								{feed.label}
+							</a>
+						</>
+					))
+				}
+			</p>
+		</div>
+	</div>
+
+	<div class="m3-portal-footer__rule" aria-hidden="true"></div>
+
+	<div class="m3-portal-footer__bottom">
+		<div class="m3-portal-footer__legal">
+			<p>&copy; {year} {name}. All Rights Reserved.</p>
+		</div>
+		<ul class="m3-portal-footer__stats">
+			<li>
+				<Icon icon="material-symbols:schedule-rounded" />
+				<span
+					data-uptime-start={startedAt}
+					data-uptime-template={uptimeTemplate}>{uptimeText}</span
+				>
+			</li>
+			<li>
+				<Icon icon="material-symbols:bolt-rounded" />
+				<span>{lastUpdatedText}</span>
+			</li>
+			<li>
+				<Icon icon="material-symbols:deployed-code-rounded" />
+				<span>
+					Powered by{" "}
+					{
+						poweredBy.map((item, index) => (
+							<>
+								{index > 0 && " & "}
+								<a href={item.href} target="_blank" rel="noopener noreferrer">
+									{item.label}
+								</a>
+							</>
+						))
+					}
+					{version && <span> / {version}</span>}
+				</span>
+			</li>
+		</ul>
+	</div>
+</footer>
+
+<script is:inline>
+	(() => {
+		const tick = () => {
+			document.querySelectorAll("[data-uptime-start]").forEach((el) => {
+				const start = Number(el.getAttribute("data-uptime-start"));
+				const template = el.getAttribute("data-uptime-template") || "";
+				if (!start || !template) return;
+				const total = Math.max(0, Math.floor((Date.now() - start) / 1000));
+				el.textContent = template
+					.replace("{days}", String(Math.floor(total / 86400)))
+					.replace("{hours}", String(Math.floor((total % 86400) / 3600)))
+					.replace("{minutes}", String(Math.floor((total % 3600) / 60)))
+					.replace("{seconds}", String(total % 60));
+			});
+		};
+		tick();
+		if (!window.__portalUptimeTimer) {
+			window.__portalUptimeTimer = window.setInterval(tick, 1000);
+		}
+	})();
+</script>
+
+<style>
+	/* 默认隐藏：只有 shironemark 皮肤把这块放出来 */
+	.m3-portal-footer {
+		display: none;
+		border-block-start: 1px solid var(--outline-variant);
+		margin-block-start: 3rem;
+		padding: 2.75rem 0.5rem 2rem;
+	}
+
+	.m3-portal-footer__top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 2rem 1.5rem;
+	}
+
+	.m3-portal-footer__brand {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		max-inline-size: 30rem;
+	}
+
+	.m3-portal-footer__logo {
+		font: var(--m3e-type-display-small);
+		/* 品牌字样：参考站是手写涂鸦体，这里优先用手写体族，缺字时逐级回落，
+		   字号/字重仍来自 M3 排版令牌，属于「品牌字样」这一处内容特定例外。 */
+		font-family: "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
+		color: var(--on-surface);
+		margin: 0;
+	}
+
+	.m3-portal-footer__motto {
+		font: var(--m3e-type-title-small);
+		font-weight: 400;
+		color: var(--on-surface-variant);
+		margin: 0;
+	}
+
+	.m3-portal-footer__aside {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 0.9rem;
+	}
+
+	.m3-portal-footer__label {
+		font: var(--m3e-type-title-small);
+		font-weight: 700;
+		color: var(--on-surface);
+		margin: 0;
+	}
+
+	.m3-portal-footer__socials {
+		display: flex;
+		gap: 0.9rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.m3-portal-footer__socials a {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 3.6rem;
+		block-size: 3.6rem;
+		border: 1px solid var(--outline-variant);
+		border-radius: var(--shape-corner-full);
+		background: var(--card-bg);
+		color: var(--on-surface);
+		font-size: 1.5rem;
+		transition:
+			border-color var(--m3e-duration-short) var(--m3e-easing-standard),
+			color var(--m3e-duration-short) var(--m3e-easing-standard);
+	}
+
+	.m3-portal-footer__socials a:hover {
+		color: var(--primary);
+		border-color: var(--primary);
+	}
+
+	.m3-portal-footer__feeds {
+		font: var(--m3e-type-label-large);
+		color: var(--on-surface-variant);
+		margin: 0;
+	}
+
+	.m3-portal-footer__feeds a {
+		color: var(--on-surface-variant);
+		text-decoration: none;
+	}
+
+	.m3-portal-footer__feeds a:hover {
+		color: var(--primary);
+	}
+
+	.m3-portal-footer__rule {
+		block-size: 1px;
+		background: var(--outline-variant);
+		margin-block: 2rem;
+	}
+
+	.m3-portal-footer__bottom {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1.25rem 2rem;
+	}
+
+	.m3-portal-footer__legal {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		font: var(--m3e-type-body-small);
+		color: var(--on-surface-variant);
+	}
+
+	.m3-portal-footer__legal p {
+		margin: 0;
+	}
+
+	.m3-portal-footer__stats {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 0.5rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		font: var(--m3e-type-body-medium);
+		color: var(--on-surface-variant);
+	}
+
+	.m3-portal-footer__stats li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+	}
+
+	.m3-portal-footer__stats :global(svg) {
+		inline-size: 1.1rem;
+		block-size: 1.1rem;
+		flex: none;
+	}
+
+	.m3-portal-footer__stats a {
+		color: var(--primary);
+		text-decoration: none;
+	}
+
+	@media (max-width: 48rem) {
+		.m3-portal-footer__aside {
+			align-items: flex-start;
+		}
+
+		.m3-portal-footer__stats {
+			align-items: flex-start;
+		}
+	}
+</style>

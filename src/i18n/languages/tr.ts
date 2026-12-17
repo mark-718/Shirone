@@ -398,4 +398,7 @@ export const tr: Translation = {
 	[Key.lightDarkMode]: "Açık/koyu mod",
 	[Key.resetToDefault]: "Varsayılana sıfırla",
 	[Key.goToAboutPage]: "Hakkında sayfasına git",
+	[Key.footerUptime]: "{days} gün {hours} saat {minutes} dakika {seconds} saniyedir yayında",
+	[Key.footerLastUpdatedAgo]: "Son güncelleme {days} gün önce",
+	[Key.footerContact]: "İletişim",
 };

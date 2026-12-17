@@ -397,4 +397,7 @@ export const es: Translation = {
 	[Key.lightDarkMode]: "Modo claro/oscuro",
 	[Key.resetToDefault]: "Restablecer valores predeterminados",
 	[Key.goToAboutPage]: "Ir a la página Acerca de",
+	[Key.footerUptime]: "En marcha {days}d {hours}h {minutes}m {seconds}s",
+	[Key.footerLastUpdatedAgo]: "Última actualización hace {days} días",
+	[Key.footerContact]: "Contacto",
 };

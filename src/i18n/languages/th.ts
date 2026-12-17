@@ -382,4 +382,7 @@ export const th: Translation = {
 	[Key.lightDarkMode]: "โหมดสว่าง/มืด",
 	[Key.resetToDefault]: "รีเซ็ตเป็นค่าเริ่มต้น",
 	[Key.goToAboutPage]: "ไปยังหน้าเกี่ยวกับ",
+	[Key.footerUptime]: "เปิดใช้งานมา {days} วัน {hours} ชม. {minutes} นาที {seconds} วินาที",
+	[Key.footerLastUpdatedAgo]: "อัปเดตล่าสุด {days} วันที่แล้ว",
+	[Key.footerContact]: "ช่องทางติดต่อ",
 };

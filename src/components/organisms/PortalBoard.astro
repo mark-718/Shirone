@@ -1,0 +1,384 @@
+---
+/**
+ * 门户皮肤首页双栏看板：左侧「近期文章」编号列表，右侧「我的动态」时间线。
+ *
+ * 归属：organisms（组合既有内容，不查询集合 —— 数据由首页路由传入）。
+ * 显隐：默认整块 display:none，只有 html:root[data-site-theme="shironemark"]
+ *      才显示，保证其他皮肤零占位、零样式命中。
+ *
+ * 版式要点（对齐参考站的信息架构，配色仍全部走 M3 令牌）：
+ *   - 栏目标题在卡片之外，卡片本身只装条目，右侧可见滚动条。
+ *   - 文章条：序号 | （标题 + 分类胶囊）/（日期 + 单行摘要）。
+ *   - 动态条：圆点（置顶实心）| 多行文本 | 右侧日期列。
+ */
+import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import type { MomentItem, PostForList } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { url } from "@utils/url-utils";
+
+interface Props {
+	posts: PostForList[];
+	moments: MomentItem[];
+	postLimit?: number;
+	momentLimit?: number;
+}
+
+const { posts, moments, postLimit = 6, momentLimit = 8 } = Astro.props;
+
+const recentPosts = posts.slice(0, postLimit);
+const recentMoments = moments
+	.filter((moment) => !moment.encrypted)
+	.slice(0, momentLimit);
+
+const toPlainText = (html: string) =>
+	html
+		.replace(/<[^>]*>/g, " ")
+		.replace(/&nbsp;/g, " ")
+		.replace(/&amp;/g, "&")
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">")
+		.replace(/\s+/g, " ")
+		.trim();
+
+const excerpt = (text: string, max: number) =>
+	text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
+---
+
+<section class="m3-portal-board">
+	<div class="m3-portal-section">
+		<div class="m3-portal-section__head">
+			<h2 class="m3-portal-section__title">{i18n(I18nKey.recentPosts)}</h2>
+			<a class="m3-portal-section__more" href={url("/archive/")}>
+				{i18n(I18nKey.more)}
+				<Icon icon="material-symbols:arrow-forward-rounded" />
+			</a>
+		</div>
+
+		<div class="m3-portal-panel">
+			<ol class="m3-portal-posts">
+				{
+					recentPosts.map((post, index) => (
+						<li class="m3-portal-posts__item">
+							<span class="m3-portal-posts__index">
+								{String(index + 1).padStart(2, "0")}
+							</span>
+							<div class="m3-portal-posts__main">
+								<div class="m3-portal-posts__head">
+									<a class="m3-portal-posts__title" href={post.url ?? "#"}>
+										{post.data.title}
+									</a>
+									{post.data.category && (
+										<span class="m3-portal-chip">{post.data.category}</span>
+									)}
+								</div>
+								<p class="m3-portal-posts__meta">
+									<time datetime={post.data.published.toISOString()}>
+										{formatDateToYYYYMMDD(post.data.published)}
+									</time>
+									{post.data.description && (
+										<span class="m3-portal-posts__desc">
+											{excerpt(post.data.description, 80)}
+										</span>
+									)}
+								</p>
+							</div>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</div>
+
+	<div class="m3-portal-section">
+		<div class="m3-portal-section__head">
+			<h2 class="m3-portal-section__title">{i18n(I18nKey.moments)}</h2>
+			<a class="m3-portal-section__more" href={url("/moments/")}>
+				{i18n(I18nKey.more)}
+				<Icon icon="material-symbols:arrow-forward-rounded" />
+			</a>
+		</div>
+
+		<div class="m3-portal-panel">
+			<ul class="m3-portal-timeline">
+				{
+					recentMoments.map((moment) => (
+						<li class="m3-portal-timeline__item">
+							<span
+								class:list={[
+									"m3-portal-timeline__dot",
+									moment.pinned && "m3-portal-timeline__dot--pinned",
+								]}
+								aria-hidden="true"
+							/>
+							<p class="m3-portal-timeline__text">
+								{toPlainText(moment.html)}
+							</p>
+							<time
+								class="m3-portal-timeline__date"
+								datetime={moment.published}
+							>
+								{formatDateToYYYYMMDD(new Date(moment.published))}
+							</time>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</div>
+</section>
+
+<style>
+	/* 默认隐藏：只有门户皮肤才需要这块看板 */
+	.m3-portal-board {
+		display: none;
+	}
+
+	.m3-portal-section {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		min-inline-size: 0;
+	}
+
+	.m3-portal-section__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--m3e-space-3);
+		padding-inline: 0.25rem;
+	}
+
+	.m3-portal-section__title {
+		font: var(--m3e-type-title-large);
+		font-weight: 700;
+		color: var(--on-surface);
+		margin: 0;
+	}
+
+	.m3-portal-section__more {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		font: var(--m3e-type-label-large);
+		color: var(--on-surface-variant);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.m3-portal-section__more:hover {
+		color: var(--primary);
+	}
+
+	/* 卡片：白底大圆角 + 细描边，滚动条常驻在卡片内侧 */
+	.m3-portal-panel {
+		background: var(--card-bg);
+		border: 1px solid var(--outline-variant);
+		border-radius: var(--shape-corner-l);
+		padding: 0.5rem 0.875rem 0.5rem 1.25rem;
+		min-block-size: 20rem;
+		max-block-size: 26rem;
+		/* 吃掉 section 的剩余高度，让左右两块卡片始终齐底 */
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: column;
+		min-inline-size: 0;
+	}
+
+	.m3-portal-posts,
+	.m3-portal-timeline {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		flex: 1 1 auto;
+		min-block-size: 0;
+		overflow-y: auto;
+		/* 不写 scrollbar-width：一旦设置它，Chrome 会忽略下面的 ::-webkit-scrollbar，
+		   滚动条退回「悬停才出现」的 overlay 样式；这里要的是常驻可见。 */
+	}
+
+	/* 滚动条必须走 :global —— Astro 的 scoped 选择器加在 ::-webkit-scrollbar
+	   这类伪元素上会被浏览器忽略，写了也不生效。 */
+	:global(.m3-portal-posts::-webkit-scrollbar),
+	:global(.m3-portal-timeline::-webkit-scrollbar) {
+		width: 8px;
+	}
+
+	:global(.m3-portal-posts::-webkit-scrollbar-thumb),
+	:global(.m3-portal-timeline::-webkit-scrollbar-thumb) {
+		background: color-mix(in oklab, var(--on-surface) 26%, transparent);
+		border-radius: var(--shape-corner-full);
+	}
+
+	:global(.m3-portal-posts::-webkit-scrollbar-track),
+	:global(.m3-portal-timeline::-webkit-scrollbar-track) {
+		background: transparent;
+	}
+
+	/* ---------------- 近期文章 ---------------- */
+
+	.m3-portal-posts__item {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.875rem;
+		padding-block: 1rem;
+		border-block-end: 1px solid
+			color-mix(in oklab, var(--outline-variant) 60%, transparent);
+	}
+
+	.m3-portal-posts__item:last-child {
+		border-block-end: none;
+	}
+
+	.m3-portal-posts__index {
+		font: var(--m3e-type-title-medium);
+		font-size: 1.15rem;
+		font-variant-numeric: tabular-nums;
+		color: color-mix(in oklab, var(--on-surface-variant) 55%, transparent);
+		min-inline-size: 1.9rem;
+		padding-block-start: 0.05rem;
+	}
+
+	.m3-portal-posts__main {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		min-inline-size: 0;
+		flex: 1 1 auto;
+	}
+
+	.m3-portal-posts__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--m3e-space-2);
+	}
+
+	.m3-portal-posts__title {
+		font: var(--m3e-type-title-small);
+		font-weight: 700;
+		color: var(--on-surface);
+		text-decoration: none;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.m3-portal-posts__title:hover {
+		color: var(--primary);
+	}
+
+	.m3-portal-chip {
+		font: var(--m3e-type-label-small);
+		color: var(--on-surface-variant);
+		background: color-mix(in oklab, var(--on-surface) 6%, transparent);
+		border-radius: var(--shape-corner-full);
+		padding: 0.1rem 0.6rem;
+		white-space: nowrap;
+		flex: none;
+	}
+
+	/* 日期与摘要同处一行：日期固定宽度，摘要吃掉剩余空间并单行省略 */
+	.m3-portal-posts__meta {
+		display: flex;
+		align-items: baseline;
+		gap: 0.6rem;
+		margin: 0;
+		min-inline-size: 0;
+		font: var(--m3e-type-body-small);
+		color: var(--on-surface-variant);
+	}
+
+	.m3-portal-posts__meta time {
+		font-variant-numeric: tabular-nums;
+		flex: none;
+	}
+
+	.m3-portal-posts__desc {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		flex: 1 1 auto;
+		min-inline-size: 0;
+	}
+
+	/* ---------------- 我的动态 ---------------- */
+
+	.m3-portal-timeline {
+		padding-block: 0.25rem;
+	}
+
+	.m3-portal-timeline__item {
+		display: grid;
+		grid-template-columns: 0.7rem minmax(0, 1fr) auto;
+		align-items: start;
+		gap: 0.7rem;
+		padding-block: 0.75rem;
+		position: relative;
+	}
+
+	/* 连接竖线：从圆点下方延伸到条目底部 */
+	.m3-portal-timeline__item:not(:last-child)::before {
+		content: "";
+		position: absolute;
+		inset-block-start: 1.35rem;
+		inset-block-end: -0.2rem;
+		inset-inline-start: 0.28rem;
+		inline-size: 1px;
+		background: color-mix(in oklab, var(--on-surface) 12%, transparent);
+	}
+
+	.m3-portal-timeline__dot {
+		inline-size: 0.7rem;
+		block-size: 0.7rem;
+		border-radius: var(--shape-corner-full);
+		border: 1.5px solid var(--on-surface-variant);
+		background: var(--card-bg);
+		margin-block-start: 0.35rem;
+		position: relative;
+		z-index: 1;
+	}
+
+	/* 置顶动态用实心点，和参考站一致 */
+	.m3-portal-timeline__dot--pinned {
+		background: var(--on-surface);
+		border-color: var(--on-surface);
+	}
+
+	.m3-portal-timeline__text {
+		font: var(--m3e-type-body-medium);
+		color: var(--on-surface);
+		line-height: 1.7;
+		margin: 0;
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.m3-portal-timeline__date {
+		font: var(--m3e-type-body-small);
+		color: var(--on-surface-variant);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		text-align: end;
+		justify-self: end;
+	}
+
+	/* 窄屏单列时让卡片随内容展开，避免固定高度留下大片空白 */
+	@media (max-width: 48rem) {
+		.m3-portal-panel {
+			max-block-size: none;
+		}
+
+		.m3-portal-timeline__item {
+			grid-template-columns: 0.7rem minmax(0, 1fr);
+		}
+
+		.m3-portal-timeline__date {
+			grid-column: 2;
+			justify-self: start;
+		}
+	}</style>

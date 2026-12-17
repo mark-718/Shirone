@@ -383,4 +383,7 @@ export const zh_TW: Translation = {
 	[Key.lightDarkMode]: "淺色/深色模式",
 	[Key.resetToDefault]: "恢復預設",
 	[Key.goToAboutPage]: "前往關於頁",
+	[Key.footerUptime]: "本站已運作 {days} 天 {hours} 時 {minutes} 分 {seconds} 秒",
+	[Key.footerLastUpdatedAgo]: "最後更新於 {days} 天前",
+	[Key.footerContact]: "常用聯絡方式",
 };

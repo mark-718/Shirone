@@ -1,10 +1,15 @@
 ---
 import Pagination from "@components/molecules/Pagination.astro";
+import PortalBoard from "@components/organisms/PortalBoard.astro";
 import PostPage from "@components/organisms/PostPage.astro";
 import type { GetStaticPaths } from "astro";
 import { postListConfig } from "@/config/postListConfig";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
-import { getListedPosts } from "../utils/content-utils";
+import {
+	getListedPosts,
+	getListedPostsList,
+	getSortedMoments,
+} from "../utils/content-utils";
 import { normalizePageSize } from "../utils/pagination";
 
 export const getStaticPaths = (async ({ paginate }) => {
@@ -18,9 +23,17 @@ export const getStaticPaths = (async ({ paginate }) => {
 const { page } = Astro.props;
 
 const len = page.data.length;
+
+/** 门户看板只放在首页第一页；它在非门户皮肤下由组件自身 display:none 隐藏。 */
+const isFirstPage = page.currentPage === 1;
+const portalPosts = isFirstPage ? await getListedPostsList() : [];
+const portalMoments = isFirstPage ? await getSortedMoments() : [];
 ---
 
 <MainGridLayout page="home">
-    <PostPage page={page}></PostPage>
-    <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
+    {isFirstPage && <PortalBoard posts={portalPosts} moments={portalMoments} />}
+    <div class="default-home-stream" data-page={page.currentPage}>
+        <PostPage page={page}></PostPage>
+        <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
+    </div>
 </MainGridLayout>

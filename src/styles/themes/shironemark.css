@@ -88,3 +88,48 @@ html:root[data-site-theme="shironemark"] .markdown-body {
 	margin-inline: auto;
 	line-height: 1.85;
 }
+
+/* ---------------------------------------------------------------------------
+   6. 首页：文章流与双栏看板互斥显示。
+   两者都由首页路由渲染，靠皮肤属性决定谁可见：
+     其他皮肤 → .m3-portal-board 自身 display:none，文章流原样显示；
+     shironemark → 第一页收起文章流，改用双栏看板。
+   第 2 页起必须保留文章流（看板只在第一页渲染），否则会得到一页空白。
+   ------------------------------------------------------------------------- */
+html:root[data-site-theme="shironemark"] .default-home-stream[data-page="1"] {
+	display: none;
+}
+
+html:root[data-site-theme="shironemark"] .m3-portal-board {
+	display: grid;
+	grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+	gap: 2rem;
+	margin-block-end: var(--m3e-space-4);
+}
+
+@media (max-width: 48rem) {
+	html:root[data-site-theme="shironemark"] .m3-portal-board {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ---------------------------------------------------------------------------
+   7. 顶栏播放按钮：侧栏在本皮肤下是隐藏的，播放器少了入口，
+   所以把「播放 / 暂停」挪到顶栏右侧（搜索之后、调色板之前）。
+   组件默认 display:none，只有这里把它放出来。
+   ------------------------------------------------------------------------- */
+html:root[data-site-theme="shironemark"] .music-bar-button {
+	display: inline-flex;
+}
+
+/* ---------------------------------------------------------------------------
+   8. 页脚：换成语雀式的门户大页脚。
+   两套页脚同时存在于 DOM（皮肤是运行时切换的），这里只做互斥显示。
+   ------------------------------------------------------------------------- */
+html:root[data-site-theme="shironemark"] .m3-footer-default {
+	display: none;
+}
+
+html:root[data-site-theme="shironemark"] .m3-portal-footer {
+	display: block;
+}

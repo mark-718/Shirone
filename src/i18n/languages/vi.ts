@@ -397,4 +397,7 @@ export const vi: Translation = {
 	[Key.lightDarkMode]: "Chế độ sáng/tối",
 	[Key.resetToDefault]: "Đặt lại mặc định",
 	[Key.goToAboutPage]: "Đi đến trang giới thiệu",
+	[Key.footerUptime]: "Đã hoạt động {days} ngày {hours} giờ {minutes} phút {seconds} giây",
+	[Key.footerLastUpdatedAgo]: "Cập nhật lần cuối {days} ngày trước",
+	[Key.footerContact]: "Liên hệ",
 };

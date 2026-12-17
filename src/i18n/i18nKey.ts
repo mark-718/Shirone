@@ -384,6 +384,12 @@ enum I18nKey {
 	lightDarkMode = "lightDarkMode",
 	resetToDefault = "resetToDefault",
 	goToAboutPage = "goToAboutPage",
+	/** 页脚：本站已运行时长，参数 {days} {hours} {minutes} {seconds} */
+	footerUptime = "footerUptime",
+	/** 页脚：距最后更新过了多久，参数 {days} */
+	footerLastUpdatedAgo = "footerLastUpdatedAgo",
+	/** 页脚：联系方式分组标题 */
+	footerContact = "footerContact",
 }
 
 export default I18nKey;

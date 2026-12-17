@@ -400,4 +400,7 @@ export const id: Translation = {
 	[Key.lightDarkMode]: "Mode terang/gelap",
 	[Key.resetToDefault]: "Atur ulang ke bawaan",
 	[Key.goToAboutPage]: "Buka halaman Tentang",
+	[Key.footerUptime]: "Aktif {days} hari {hours} jam {minutes} menit {seconds} detik",
+	[Key.footerLastUpdatedAgo]: "Terakhir diperbarui {days} hari lalu",
+	[Key.footerContact]: "Kontak",
 };

@@ -394,4 +394,7 @@ export const ja: Translation = {
 	[Key.lightDarkMode]: "ライト/ダークモード",
 	[Key.resetToDefault]: "既定に戻す",
 	[Key.goToAboutPage]: "About ページへ",
+	[Key.footerUptime]: "運営 {days} 日 {hours} 時間 {minutes} 分 {seconds} 秒",
+	[Key.footerLastUpdatedAgo]: "最終更新は {days} 日前",
+	[Key.footerContact]: "連絡先",
 };
