@@ -17,7 +17,7 @@ import {
 	isDualColumn,
 } from "@utils/responsive-utils";
 import type { MarkdownHeading } from "astro";
-import { contextMenuConfig, sidebarConfig } from "@/config";
+import { contextMenuConfig, footerConfig, sidebarConfig } from "@/config";
 import type { SidebarPage } from "@/types/sidebarConfig";
 import Layout from "./Layout.astro";
 
@@ -84,6 +84,15 @@ const hasTocWidget =
 	tocWidget !== undefined &&
 	((tocWidget.column ?? "primary") === "primary" ||
 		isDualColumn(sidebarResponsive));
+
+// 页脚版式：门户大页脚（品牌区）还是默认小页脚。
+// 两套页脚始终同时渲染，由皮肤 CSS 依据这个标记互斥显示，切皮肤时不会出现空页脚。
+// `footer.portal` 是配置项，默认只在首页用大页脚，与参考站一致。
+const portalMode = footerConfig.portal ?? "home";
+const footerVariant =
+	portalMode === "all" || (portalMode === "home" && page === "home")
+		? "portal"
+		: "compact";
 ---
 
 <Layout title={title} banner={banner} ogImage={ogImage} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} page={page} canonical={canonical}>
@@ -127,7 +136,7 @@ const hasTocWidget =
                         <!-- the overflow-hidden here prevent long text break the layout-->
                         <!-- make id different from windows.swup global property -->
                         <slot></slot>
-                        <div class="footer col-span-2 onload-animation hidden lg:block">
+                        <div class="footer col-span-2 onload-animation hidden lg:block" data-footer-variant={footerVariant}>
                             <Footer></Footer>
                         </div>
                     </div>
@@ -138,7 +147,7 @@ const hasTocWidget =
                 <div id="toc" hidden aria-hidden="true" data-swup-toc-fallback></div>
             )}
 
-            <div class="footer col-span-2 onload-animation block lg:hidden">
+            <div class="footer col-span-2 onload-animation block lg:hidden" data-footer-variant={footerVariant}>
                 <Footer></Footer>
             </div>
         </div>

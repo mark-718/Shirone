@@ -34,6 +34,8 @@ interface Props {
 	feeds: FooterLink[];
 	poweredBy: FooterLink[];
 	version?: string;
+	/** 自定义注入的页脚 HTML（FooterConfig.html），与默认页脚共用同一份内容 */
+	customHtml?: string;
 	/** 站点起始时间戳（毫秒），用于实时换算已运行时长 */
 	startedAt: number;
 	/** 距最后更新过了多少天 */
@@ -48,6 +50,7 @@ const {
 	feeds,
 	poweredBy,
 	version = "",
+	customHtml = "",
 	startedAt,
 	lastUpdatedDays,
 } = Astro.props;
@@ -119,6 +122,7 @@ const lastUpdatedText =
 	<div class="m3-portal-footer__bottom">
 		<div class="m3-portal-footer__legal">
 			<p>&copy; {year} {name}. All Rights Reserved.</p>
+			{customHtml && <div class="m3-portal-footer__custom" set:html={customHtml} />}
 		</div>
 		<ul class="m3-portal-footer__stats">
 			<li>
@@ -300,6 +304,27 @@ const lastUpdatedText =
 
 	.m3-portal-footer__legal p {
 		margin: 0;
+	}
+
+	/* 自定义注入（备案号等）：承接 legal 的字号与颜色，链接用主色 */
+	.m3-portal-footer__custom {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.25rem 0.5rem;
+	}
+
+	.m3-portal-footer__custom :global(p) {
+		margin: 0;
+	}
+
+	.m3-portal-footer__custom :global(a) {
+		color: var(--on-surface-variant);
+		text-decoration: none;
+	}
+
+	.m3-portal-footer__custom :global(a:hover) {
+		color: var(--primary);
 	}
 
 	.m3-portal-footer__stats {

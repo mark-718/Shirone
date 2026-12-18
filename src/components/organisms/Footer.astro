@@ -1,7 +1,9 @@
 ---
 /**
- * 页脚（消费 blog/FooterBar 原子）。
+ * 页脚（消费 blog/FooterBar 原子与 PortalFooter）。
  * 只负责配置数据：版权名称/年份、RSS/Atom/Sitemap 链接、Powered by、FooterConfig.html 文件注入。
+ * `FooterConfig.html` 只在此处读取一次，两套页脚都通过 prop 拿到同一份内容——
+ * 改备案号只需要改那一个文件，不需要在两套版式里各写一遍。
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -91,4 +93,5 @@ const portalLastUpdatedDays = newestTs
 	version={packageMetadata.version}
 	startedAt={phaseStart}
 	lastUpdatedDays={portalLastUpdatedDays}
+	customHtml={customFooterHtml}
 />

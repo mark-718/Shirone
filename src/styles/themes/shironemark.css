@@ -123,13 +123,19 @@ html:root[data-site-theme="shironemark"] .music-bar-button {
 }
 
 /* ---------------------------------------------------------------------------
-   8. 页脚：换成语雀式的门户大页脚。
-   两套页脚同时存在于 DOM（皮肤是运行时切换的），这里只做互斥显示。
+   8. 页脚：按页面切换两套版式，两套始终同时存在于 DOM（皮肤是运行时切换的，
+      切回默认皮肤时仍需有默认页脚可用）。
+      - 首页（或 footer.portal: all）：门户大页脚，品牌区 + 分割线 + 版权
+      - 其他页面（或 footer.portal: off）：默认 FooterBar 小页脚
    ------------------------------------------------------------------------- */
-html:root[data-site-theme="shironemark"] .m3-footer-default {
+html:root[data-site-theme="shironemark"] .footer[data-footer-variant="portal"] .m3-footer-default {
 	display: none;
 }
 
-html:root[data-site-theme="shironemark"] .m3-portal-footer {
+html:root[data-site-theme="shironemark"] .footer[data-footer-variant="portal"] .m3-portal-footer {
+	display: block;
+}
+
+html:root[data-site-theme="shironemark"] .footer[data-footer-variant="compact"] .m3-footer-default {
 	display: block;
 }
